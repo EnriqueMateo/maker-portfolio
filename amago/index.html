@@ -3433,12 +3433,14 @@ function glbHero(id){
 /* ---- héroes 2D: la ilustración como una figura de cartón que siempre mira a la cámara ---- */
 const SPRITE_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coraza","brillo","mimo","cuerno","globo","topo","arana","coloso","rey","reina"],SPRITES={},SPRITE_H={reina:1.25,rey:1.35,topo:1.3,arana:1.25,coloso:1.5,flecha:1.12,brasa:1.05,sombra:1,ojo:1,truco:1.02,muro:1.22,rayo:1.1,bum:.95,mina:1.02,salto:.95,savia:1.05,eco:1.05,mira:1.05,pinza:1,nieve:1,tinta:1,chispa:1,raiz:1.12,coraza:1,brillo:.95,mimo:1,cuerno:1.12,globo:.9};
 const SKIN_LIST=["brasa_glacial","muro_magma","sombra_carmesi","truco_artico","ojo_nevado","bum_navidad","flecha_elfa","rayo_reno"];
-function loadSprites(){
+function loadSprites(eq=SKIN_LIST){
   const L=new T.TextureLoader();
   const one=(dir,id)=>new Promise(res=>L.load(BASE+dir+"/"+id+".webp",t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;SPRITES[id]=t;res();},undefined,e=>{console.warn("Sin sprite",id,e);res();}));
   /* los héroes ocultos (aún no lanzados) no se descargan */
   const live=SPRITE_LIST.filter(id=>!(AMAGO.HEROES[id]&&AMAGO.HEROES[id].live===false)||window.AMAGO_DEV_HEROES);
-  return Promise.all(live.map(id=>one("sprites",id)).concat(SKIN_LIST.map(id=>one("skins",id))));
+  /* aspectos: al arrancar solo los que lleva puestos el jugador; el resto, unos segundos después (la primera carga era de 18 MB) */
+  setTimeout(()=>SKIN_LIST.filter(k=>!eq.includes(k)).forEach(k=>one("skins",k)),6000);
+  return Promise.all(live.map(id=>one("sprites",id)).concat(SKIN_LIST.filter(k=>eq.includes(k)).map(id=>one("skins",id))));
 }
 /* ilustraciones del escenario (árboles, rocas, puente, banderas) y texturas pintadas de suelo y agua */
 const PROP_LIST=["arbol","pino","rocas","puente","bandera_azul","bandera_roja","hierba","agua","roca_lava","geiser_lava","arbol_quemado","estatua","columna_rota","antorcha","nube_dorada","columna_dorada","veleta"],PROPS={};
@@ -3457,7 +3459,7 @@ function prMesh(id,h){const d=PR3D[id];if(!d)return null;const geo=d.geo.clone()
   const mat=kkMat(d.tex,null,[1.05,.85,.7]);mat.side=T.DoubleSide;const m=new T.Mesh(geo,mat);m.frustumCulled=false;const g=new T.Group();g.add(m);
   g.traverse(o=>o.layers.enable(KKLAYER));KKSET.add(g);return g;}
 function loadProps(){
-  const L=new T.TextureLoader();loadPr3d();
+  const L=new T.TextureLoader();
   return Promise.all(PROP_LIST.map(id=>new Promise(res=>L.load(BASE+"props/"+id+".webp",t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(id==="hierba"||id==="agua"){t.wrapS=t.wrapT=T.RepeatWrapping;}PROPS[id]=t;res();},undefined,e=>{console.warn("Sin ilustración",id,e);res();}))));
 }
 const _pq=new T.Quaternion(),_fw=new T.Vector3();
@@ -3860,11 +3862,11 @@ const H3DROT={};/* el giro de los modelos que no miran al frente ya se aplica al
 const H3D_SKINS=["sk_brasa_glacial","sk_sombra_carmesi","sk_muro_magma","sk_ojo_nevado","sk_truco_artico","sk_bum_navidad","sk_flecha_elfa","sk_rayo_reno"];/* aspectos con modelo 3D propio */
 const H3D_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coraza","brillo","mimo","cuerno","globo","coloso","rey","reina","topo","arana"],H3D={},H3DYAW={};let h3dP=null;
 const H3DON=(()=>{try{const q=new URLSearchParams(location.search).get("h3d");if(q!=null)localStorage.setItem("amago-h3d",q);return localStorage.getItem("amago-h3d")!=="0";}catch(e){return true;}})();
-function loadH3D(ids){
+function loadH3D(ids,onlyEq){
   if(!H3DON||!T.GLTFLoader)return Promise.resolve();
   const base=(ids||H3D_LIST).filter(id=>H3D_LIST.includes(id)&&(!(AMAGO.HEROES[id]&&AMAGO.HEROES[id].live===false)||window.AMAGO_DEV_HEROES));
   /* con cada héroe se cargan también sus aspectos en 3D */
-  const live=base.concat(H3D_SKINS.filter(s=>{const k=s.slice(3);return typeof SKINS!=="undefined"&&SKINS[k]&&base.includes(SKINS[k].hero);}));
+  const live=base.concat(H3D_SKINS.filter(s=>{const k=s.slice(3);return typeof SKINS!=="undefined"&&SKINS[k]&&base.includes(SKINS[k].hero)&&(!onlyEq||onlyEq.includes(k));}));
   const L=new T.TextureLoader();
   h3dP=h3dP||{};
   return Promise.all(live.map(id=>h3dP[id]||(h3dP[id]=new Promise(res=>loadGLB(BASE+"h3d/"+id+EXT,g=>{
@@ -4003,7 +4005,7 @@ function bakePortraits(size=320){
   }
   r.dispose();r.forceContextLoss&&r.forceContextLoss();
 }
-return {T,kkMat,loadGLB,BASE,EXT,prMesh,PR3D,makeHero,loadH3D,H3D,loadKK,KK,KKM,kkOutline,animate,setFlash,bakePortraits,PORTRAIT,loadModels,MODELS,loadSprites,SPRITES,loadAnim3d,ensureAnim,ANIM3D,loadProps,PROPS,loadArena,ARENA,lights,setupRenderer,envFor,mat,toon,part,OUT,glowMat,S,B,Cy,Co,To,at,rbox,lathe,taper};
+return {T,kkMat,loadGLB,BASE,EXT,prMesh,PR3D,makeHero,loadH3D,H3D,loadKK,KK,KKM,kkOutline,animate,setFlash,bakePortraits,PORTRAIT,loadModels,MODELS,loadSprites,SPRITES,loadAnim3d,ensureAnim,ANIM3D,loadProps,loadPr3d,PROPS,loadArena,ARENA,lights,setupRenderer,envFor,mat,toon,part,OUT,glowMat,S,B,Cy,Co,To,at,rbox,lathe,taper};
 })();
 
 /* ================= arena 3D ================= */
@@ -7000,8 +7002,10 @@ function bootGame(){
   else if(!S.tutDone&&!S.games){/* en CrazyGames los nuevos entran directos a la partida guiada (ellos miden el tiempo hasta jugar) */if(CG.on){showHome();Promise.race([CG.readyP,sleep(2500)]).then(()=>{if(!CG.handled&&!R&&!UI.modal)TUT.match();});}else TUT.welcome();}
   else showHome();
 }
-if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{const all=Promise.all([GFX.loadSprites(),GFX.loadH3D([S.fav]),GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k)]);let booted=false,late=false;
-  Promise.race([all,new Promise(r=>setTimeout(()=>{late=true;r();},45000))]).then(()=>{booted=true;bootGame();});
+if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{const all=Promise.all([GFX.loadSprites(Object.values(S.equip.skin||{})),GFX.loadH3D([S.fav],Object.values(S.equip.skin||{})),GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k),arenaOf(S.tro).a.k!=="pradera"?GFX.loadPr3d():0]);let booted=false,late=false;
+  /* los decorados 3D de las arenas de lava y oro (8 MB) no hacen falta en la Pradera: se bajan después, sin frenar la primera partida */
+  if(arenaOf(S.tro).a.k==="pradera")all.then(()=>setTimeout(()=>GFX.loadPr3d(),8000));
+  Promise.race([all,new Promise(r=>setTimeout(()=>{late=true;r();},15000))]).then(()=>{booted=true;bootGame();});
   /* si la conexión es lenta y los modelos llegan después, se cambian al momento */
   all.then(()=>setTimeout(()=>GFX.loadAnim3d(S.unl),1200));/* tus héroes, en segundo plano */
   all.then(()=>{if(late&&booted){try{GFX.bakePortraits();}catch(e){}if(UI.screen!=="game"&&UI.screen!=="pick")refreshScreen();}});}}
