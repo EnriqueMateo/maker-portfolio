@@ -3431,7 +3431,7 @@ function glbHero(id){
   return root;
 }
 /* ---- héroes 2D: la ilustración como una figura de cartón que siempre mira a la cámara ---- */
-const SPRITE_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","topo","arana","coloso","rey","reina"],SPRITES={},SPRITE_H={reina:1.25,rey:1.35,topo:1.3,arana:1.25,coloso:1.5,flecha:1.12,brasa:1.05,sombra:1,ojo:1,truco:1.02,muro:1.22,rayo:1.1,bum:.95,mina:1.02,salto:.95,savia:1.05,eco:1.05,mira:1.05,pinza:1,nieve:1,tinta:1,chispa:1,raiz:1.12};
+const SPRITE_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coraza","brillo","mimo","cuerno","globo","topo","arana","coloso","rey","reina"],SPRITES={},SPRITE_H={reina:1.25,rey:1.35,topo:1.3,arana:1.25,coloso:1.5,flecha:1.12,brasa:1.05,sombra:1,ojo:1,truco:1.02,muro:1.22,rayo:1.1,bum:.95,mina:1.02,salto:.95,savia:1.05,eco:1.05,mira:1.05,pinza:1,nieve:1,tinta:1,chispa:1,raiz:1.12,coraza:1,brillo:.95,mimo:1,cuerno:1.12,globo:.9};
 const SKIN_LIST=["brasa_glacial","muro_magma","sombra_carmesi","truco_artico","ojo_nevado","bum_navidad","flecha_elfa","rayo_reno"];
 function loadSprites(){
   const L=new T.TextureLoader();
@@ -3858,7 +3858,7 @@ function animateKK(u,t,st,act,at_){
 const H3DTONE=(()=>{const q=/[?&]tone=([\d.,]+)/.exec(location.search);return q?q[1].split(",").map(Number):[1.04,.9,.6];})();
 const H3DROT={};/* el giro de los modelos que no miran al frente ya se aplica al convertirlos (art/t2/conv3.py) *//* giro de los modelos generados que no salen mirando al frente */
 const H3D_SKINS=["sk_brasa_glacial","sk_sombra_carmesi","sk_muro_magma","sk_ojo_nevado","sk_truco_artico","sk_bum_navidad","sk_flecha_elfa","sk_rayo_reno"];/* aspectos con modelo 3D propio */
-const H3D_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coloso","rey","reina","topo","arana"],H3D={},H3DYAW={};let h3dP=null;
+const H3D_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coraza","brillo","mimo","cuerno","globo","coloso","rey","reina","topo","arana"],H3D={},H3DYAW={};let h3dP=null;
 const H3DON=(()=>{try{const q=new URLSearchParams(location.search).get("h3d");if(q!=null)localStorage.setItem("amago-h3d",q);return localStorage.getItem("amago-h3d")!=="0";}catch(e){return true;}})();
 function loadH3D(ids){
   if(!H3DON||!T.GLTFLoader)return Promise.resolve();
