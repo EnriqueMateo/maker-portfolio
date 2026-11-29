@@ -1878,6 +1878,11 @@ Object.assign(HEROES,{
   nieve:{n:"Nieve",r:"Pingüino",rar:2,hp:3,step:.3,mc:1,pat:"row3",cost:4,dmg:1,travel:.65,warn:true,freeze:2,live:false,a:"Rayo helado",d:"Hielo en línea de 3. A quien golpea lo deja congelado 2 s, sin poder moverse.",c:"#5ab8f0",l:"#d4f0ff",dk:"#1f6aa0",proj:"bolt"},
   tinta:{n:"Tinta",r:"Pulpo",rar:2,hp:3,step:.26,mc:1,pat:"one",cost:3,dmg:1,travel:.45,warn:true,ink:4,live:false,a:"Chorro de tinta",d:"Golpe en 1 casilla. Su huella dura la mitad y, tras disparar, no deja pasos durante 4 s.",c:"#8a4ad8",l:"#d4b8ff",dk:"#4a1a8a",proj:"star"},
   chispa:{n:"Chispa",r:"Hámster",rar:3,hp:3,step:.3,mc:1,pat:"one",cost:3,dmg:1,travel:.5,warn:true,turret:9,live:false,a:"Llave chispeante",d:"Golpe en 1 casilla. Su torreta dispara sola cada 9 s a una casilla al azar de la isla rival.",c:"#f0b020",l:"#ffe08a",dk:"#9a6a00",proj:"bolt"},
+  coraza:{n:"Coraza",r:"Tortuga",rar:1,hp:3,step:.5,mc:1,pat:"one",cost:3,dmg:1,travel:.6,warn:true,shell:true,live:false,a:"Cabezazo",d:"Golpe en 1 casilla. Su caparazón para el primer golpe que recibe en cada ronda.",c:"#4f9a4a",l:"#bfe6a8",dk:"#2a5a24",proj:"rock"},
+  brillo:{n:"Brillo",r:"Luciérnaga",rar:2,hp:3,step:.28,mc:1,pat:"one",cost:3,dmg:1,travel:.5,warn:true,glow:2.5,live:false,a:"Destello",d:"Golpe en 1 casilla. Al disparar, su luz te deja ver los pasos del rival durante 2,5 s.",c:"#f2c94c",l:"#fff2b0",dk:"#9a7400",proj:"bolt"},
+  mimo:{n:"Mimo",r:"Camaleón",rar:3,hp:3,step:.3,mc:1,pat:"one",cost:4,dmg:1,travel:.55,warn:true,mimic:true,live:false,a:"Imitación",d:"Ataca con la misma forma de disparo que el héroe rival.",c:"#3cc0a8",l:"#b8f0e4",dk:"#17705e",proj:"bolt"},
+  cuerno:{n:"Cuerno",r:"Rinoceronte",rar:2,hp:5,step:.48,mc:1,pat:"row5",cost:6,dmg:1,travel:.9,warn:true,tremor:true,live:false,a:"Embestida",d:"Golpe en toda una fila, lento y con aviso. Si el rival está en la fila de al lado, el temblor deja su huella a la vista.",c:"#8a8f9a",l:"#d6dae2",dk:"#4a4f5a",proj:"rock"},
+  globo:{n:"Globo",r:"Pez globo",rar:1,hp:4,step:.3,mc:1,pat:"one",cost:3,dmg:1,travel:.5,warn:true,puff:1.5,live:false,a:"Pinchito",d:"Golpe en 1 casilla. Si le golpean, se infla y deja al atacante a la vista 1,5 s.",c:"#f08a3a",l:"#ffd6b0",dk:"#9a4a10",proj:"rock"},
   raiz:{n:"Raíz",r:"Tocón",rar:1,hp:4,step:.45,mc:1,pat:"one",cost:3,dmg:1,travel:.6,warn:true,roots:true,live:false,a:"Raíces",d:"Golpe en 1 casilla. Si falla, deja raíces ocultas 10 s: quien las pise queda atrapado 2 s y a la vista.",c:"#7a9a3a",l:"#cfe8a0",dk:"#3f5a14",proj:"rock"},
 });
 /* jefes de la campaña: no se pueden elegir ni desbloquear. burrow = segundos que asoma tras atacar (el resto del tiempo es inmune) */
@@ -1918,6 +1923,11 @@ const ULTIS={
   nieve:{n:"Ventisca",i:"❄️",d:"Congela la isla rival 1,5 s: el rival no puede moverse.",w:"¡Ventisca! No puedes moverte 1,5 s"},
   tinta:{n:"Nube de tinta",i:"🐙",d:"5 s sin dejar huellas ni pasos.",w:""},
   chispa:{n:"Sobrecarga",i:"⚡",d:"La torreta dispara 3 veces seguidas.",w:"¡La torreta va a disparar 3 veces!"},
+  coraza:{n:"Refugio",i:"🐢",d:"Recupera el caparazón: para el siguiente golpe.",w:"Ha recuperado el caparazón"},
+  brillo:{n:"Luz total",i:"✨",d:"Ves los pasos del rival durante 6 s.",w:"¡Ve tus pasos! Quédate quieto"},
+  mimo:{n:"Copia perfecta",i:"🦎",d:"Tu siguiente disparo copia la forma del rival y quita 2 vidas.",w:"Su siguiente golpe quita 2 vidas"},
+  cuerno:{n:"Estampida",i:"🦏",d:"Tu siguiente embestida arrasa dos filas.",w:"Su siguiente embestida arrasa dos filas"},
+  globo:{n:"Espinas",i:"🐡",d:"6 s: si el rival te dispara y falla, queda a la vista.",w:"Si fallas, te verá"},
   raiz:{n:"Bosque",i:"🌳",d:"4 raíces ocultas en la isla rival.",w:"¡Hay raíces ocultas en tu isla!"},
 };
 const rnd=n=>Math.floor(Math.random()*n);
@@ -1932,12 +1942,15 @@ const allCells=()=>{const c=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)c.push([x
 const clampN=v=>Math.max(0,Math.min(N-1,v));
 const call=(hk,n,...a)=>{if(hk&&hk[n])hk[n](...a);};
 
+/* forma de disparo real: Mimo copia la del rival (si los dos son Mimo, golpe en 1 casilla) */
+function patOf(R,s){const H=HEROES[R.heroes[s].type];if(!H.mimic)return H.pat;const F=HEROES[R.heroes[other(s)].type];return F.mimic?H.pat:F.pat;}
 function areaOf(pat,tx,ty){
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   switch(pat){
     case "row3":{const x0=cl(tx-1,0,N-3);return [[x0,ty],[x0+1,ty],[x0+2,ty]];}
     case "col3":{const y0=cl(ty-1,0,N-3);return [[tx,y0],[tx,y0+1],[tx,y0+2]];}
     case "col5":return [0,1,2,3,4].map(y=>[tx,y]);
+    case "row5":return [0,1,2,3,4].map(x=>[x,ty]);
     case "diag3":{/* diagonal de 3 que pasa por la casilla tocada (prefiere la centrada) */
       for(const [dx,dy] of [[1,1],[1,-1]])for(const k0 of [-1,-2,0]){const c=[0,1,2].map(i=>[tx+(k0+i)*dx,ty+(k0+i)*dy]);if(c.every(([x,y])=>inB(x,y)))return c;}
       return [[tx,ty]];}
@@ -2075,7 +2088,7 @@ function fire(R,s,tx,ty,hk){
   if(R.elx[s]<H.cost)return "elx";
   R.elx[s]-=H.cost;h.cdUntil=R.now+.45;
   /* en muerte súbita el aviso se mantiene, pero el golpe llega antes */
-  let cells=areaOf(H.pat,tx,ty);
+  let cells=areaOf(patOf(R,s),tx,ty);
   /* Olimpo: con viento, el disparo cae una casilla desplazado */
   if(R.wind&&R.wind.until>R.now){const k=new Set();cells=cells.map(([x,y])=>[clampN(x+R.wind.dir),y]).filter(([x,y])=>!k.has(x+","+y)&&k.add(x+","+y));}
   const p={o:s,d:other(s),cells,hitAt:R.now+H.travel*(R.sudden?.6:1),launched:R.now,dmg:H.dmg,warn:H.warn,type:h.type,id:++MID};
@@ -2084,10 +2097,13 @@ function fire(R,s,tx,ty,hk){
     if(h.type==="rayo")p.cells=[[tx,ty],[tx-1,ty-1],[tx+1,ty+1],[tx-1,ty+1],[tx+1,ty-1]].filter(([x,y])=>inB(x,y));
     if(h.type==="bum"){p.warn=false;p.hitAt=R.now+H.travel*.5*(R.sudden?.6:1);}
     if(h.type==="mira")p.hitAt=R.now+.08;
-    if(h.type==="pinza")p.cells=areaOf("cross5",tx,ty);}
+    if(h.type==="pinza")p.cells=areaOf("cross5",tx,ty);
+    if(h.type==="mimo")p.dmg=2;
+    if(h.type==="cuerno"){const y2=ty<N-1?ty+1:ty-1;p.cells=p.cells.concat(areaOf("row5",tx,y2));}}
   const c=H.stealth?blurSpot(h):H.fake?fakeSpot(h):[h.x,h.y];
   p.hx=c[0];p.hy=c[1];if(!(h.smokeUntil>R.now))mark(R,s,{t:"huella",x:c[0],y:c[1],until:R.now+HUELLA_T*(H.loud?2:H.ink?.5:1)*(s==="b"&&R.mod.huB||1),fake:!!H.fake,blur:!!H.stealth});
   if(H.ink)h.inkUntil=R.now+H.ink;
+  if(H.glow)h.glowUntil=Math.max(h.glowUntil||0,R.now+H.glow);
   if(H.echo&&!(h.smokeUntil>R.now)){const e=fakeSpot(h);mark(R,s,{t:"huella",x:e[0],y:e[1],until:R.now+HUELLA_T,fake:false,blur:false});}
   R.projs.push(p);call(hk,"fired",p);
   if(H.burrow){/* jefe bajo tierra: al atacar asoma, se queda quieto y a la vista; furioso lanza un segundo golpe y asoma menos */
@@ -2117,7 +2133,10 @@ function ulti(R,s,hk){
     case "salto":h.airUntil=R.now+2.5;h.invulUntil=Math.max(h.invulUntil,R.now+2.5);break;
     case "savia":h.hp=Math.min(h.max,h.hp+1);break;
     case "eco":{for(const [x,y] of shuffle(allCells().filter(([x,y])=>x!==h.x||y!==h.y)).slice(0,5))mark(R,s,{t:"huella",x,y,until:R.now+3,fake:false,blur:false});break;}
-    case "pinza":h.ultiNext=true;break;
+    case "pinza":case "mimo":case "cuerno":h.ultiNext=true;break;
+    case "coraza":h.shellUsed=false;break;
+    case "brillo":h.glowUntil=Math.max(h.glowUntil||0,R.now+6);break;
+    case "globo":h.spikeUntil=R.now+6;break;
     case "nieve":if(!(v.fortUntil>R.now)&&!(v.airUntil>R.now)){v.stuckUntil=Math.max(v.stuckUntil||0,R.now+1.5);v.path=[];call(hk,"frozen",o,v.x,v.y);}break;
     case "tinta":h.smokeUntil=R.now+5;break;
     case "chispa":for(let i=0;i<3;i++)turretShot(R,s,i*.5,hk);break;
@@ -2136,10 +2155,10 @@ function amago(R,s,x,y,hk){
   if(R.elx[s]<decoyCost(h))return "elx";
   R.elx[s]-=decoyCost(h);h.decoyUntil=R.now+DECOY_CD;
   /* el disparo de pega nunca cae encima del rival (si cayera y no le hiciera nada, se notaría que es un amago) */
-  const def=R.heroes[other(s)];let cells=areaOf(H.pat,rnd(N),rnd(N));
-  for(let i=0;i<30&&inArea(cells,def.x,def.y);i++)cells=areaOf(H.pat,rnd(N),rnd(N));
+  const def=R.heroes[other(s)],pt=patOf(R,s);let cells=areaOf(pt,rnd(N),rnd(N));
+  for(let i=0;i<30&&inArea(cells,def.x,def.y);i++)cells=areaOf(pt,rnd(N),rnd(N));
   /* "show": casillas al azar que ve quien lo lanza (las de verdad evitan al rival y le darían pistas) */
-  const p={o:s,d:other(s),cells,show:areaOf(H.pat,rnd(N),rnd(N)),hitAt:R.now+H.travel*(R.sudden?.6:1),launched:R.now,dmg:0,dud:true,warn:H.warn,type:h.type,id:++MID,hx:x,hy:y};
+  const p={o:s,d:other(s),cells,show:areaOf(pt,rnd(N),rnd(N)),hitAt:R.now+H.travel*(R.sudden?.6:1),launched:R.now,dmg:0,dud:true,warn:H.warn,type:h.type,id:++MID,hx:x,hy:y};
   /* misma duración y número de huellas que un disparo real (antes Mira y Eco delataban el amago) */
   mark(R,s,{t:"huella",x,y,until:R.now+HUELLA_T*(H.loud?2:H.ink?.5:1)*(s==="b"&&R.mod.huB||1),fake:true,blur:!!H.stealth,decoy:true});
   if(H.echo){const e=fakeSpot(h);mark(R,s,{t:"huella",x:e[0],y:e[1],until:R.now+HUELLA_T,fake:true,blur:false,decoy:true});}
@@ -2157,9 +2176,11 @@ function impact(R,p,hk){
   if(inArea(p.cells,v.x,v.y)){
     const cov=R.cover&&!R.cover.used[p.d]&&v.x===R.cover.x&&v.y===R.cover.y;
     if(cov&&v.invulUntil<=R.now&&v.shieldUntil<=R.now){R.cover.used[p.d]=true;p.res="block";mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});call(hk,"cover",p.d);}/* Trono: la estatua para un golpe y se rompe */
+    else if(HEROES[v.type].shell&&!v.shellUsed&&v.invulUntil<=R.now&&v.shieldUntil<=R.now){v.shellUsed=true;p.res="block";mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});call(hk,"shell",p.d);}/* Coraza: el caparazón para un golpe */
     else if(v.shieldUntil>R.now||v.invulUntil>R.now){if(v.invulUntil<=R.now)v.shieldUntil=0;p.res="block";if(HEROES[v.type].burrow&&!(v.outUntil>R.now))p.under=true;mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});}
     else{v.hp=Math.max(0,v.hp-p.dmg);R.dmg[p.o]+=p.dmg;p.res="hit";v.lastHit=R.now;mark(R,p.d,{t:"hit",x:v.x,y:v.y,type:v.type,until:R.now+MARK_T});
       v.invulUntil=R.now+INVUL_T;R.elx[p.d]=Math.min(ELX_MAX,R.elx[p.d]+2);
+      {const Hv=HEROES[v.type],a=R.heroes[p.o];if(Hv.puff&&v.hp>0&&!p.turret){mark(R,p.o,{t:"ping",x:a.x,y:a.y,type:a.type,until:R.now+Hv.puff});call(hk,"puffed",p.d,a.x,a.y);}}/* Globo: se infla y delata al atacante */
       {const fz=HEROES[p.type].freeze;if(fz&&!p.turret&&v.hp>0&&!(v.fortUntil>R.now)){v.stuckUntil=Math.max(v.stuckUntil||0,R.now+fz);v.path=[];call(hk,"frozen",p.d,v.x,v.y);}}}
     p.vx=v.x;p.vy=v.y;
   }else{
@@ -2169,6 +2190,8 @@ function impact(R,p,hk){
     if(near&&HEROES[p.type].pinch&&!p.turret&&!(v.fortUntil>R.now)&&!(v.airUntil>R.now)){/* Pinza: arrastra al rival a la casilla del golpe que tiene al lado y lo deja a la vista */
       const c=p.cells.find(([x,y])=>Math.abs(v.x-x)+Math.abs(v.y-y)===1);
       if(c){v.x=c[0];v.y=c[1];v.path=[];mark(R,p.d,{t:"ping",x:v.x,y:v.y,type:v.type,until:R.now+1.2});call(hk,"pinched",p.d,v.x,v.y);}}
+    if(near&&HEROES[p.type].tremor&&!(v.airUntil>R.now)&&!(v.fortUntil>R.now))mark(R,p.d,{t:"huella",x:v.x,y:v.y,until:R.now+HUELLA_T,fake:false,blur:false});/* Cuerno: el temblor delata al que está al lado */
+    if(v.spikeUntil>R.now&&!p.turret&&!p.meteor){const a=R.heroes[p.o];mark(R,p.o,{t:"ping",x:a.x,y:a.y,type:a.type,until:R.now+1.5});call(hk,"puffed",p.d,a.x,a.y);}/* Globo (ULTI): si le fallan, ve al atacante */
     if(HEROES[p.type].roots&&!p.turret){const [x,y]=p.cells[0];R.roots=(R.roots||[]).filter(m=>!(m.o===p.o&&m.x===x&&m.y===y));R.roots.push({o:p.o,d:p.d,x,y,until:R.now+10});}
     if(HEROES[p.type].mine){const [x,y]=p.cells[0];R.mines=R.mines.filter(m=>!(m.o===p.o&&m.x===x&&m.y===y));R.mines.push({o:p.o,d:p.d,x,y,until:R.now+12});}
   }
@@ -2303,8 +2326,8 @@ function botUpdate(R,dt,hk){
     let bel=B.belief.map(r=>r.slice());
     for(const bo of R.boosts)bel[bo.y][bo.x]+=.06;
     if(H.travel>.6)bel=diffuseB(bel,Math.min(.9,H.travel/HF.step*.35));
-    const best=bestArea(H.pat,bel);
-    let thr=(H.pat==="one"?.42:.38)*B.thr;if(R.elx.b>=9)thr*=.55;
+    const best=bestArea(patOf(R,"b"),bel);
+    let thr=(patOf(R,"b")==="one"?.42:.38)*B.thr;if(R.elx.b>=9)thr*=.55;
     /* a veces amaga ANTES de disparar (así la primera huella no siempre es la buena) */
     if(best.v>=thr&&Math.random()<.12&&R.now>=me.decoyUntil&&R.elx.b>=H.cost+decoyCost(me)){
       const o=allCells().filter(([x,y])=>Math.abs(x-me.x)+Math.abs(y-me.y)>=2);const c=pick(o);
@@ -2335,13 +2358,13 @@ function viewFor(R,s){
   const o=other(s),me=R.heroes[s],foe=R.heroes[o],sw=x=>x===s?"p":"b";
   const vis=me.visionUntil>R.now;
   return {now:R.now,sudden:R.sudden,paused:R.paused,over:R.over,elx:{p:R.elx[s]},
-    heroes:{p:{type:me.type,x:me.x,y:me.y,hp:me.hp,max:me.max,path:me.path,cdUntil:me.cdUntil,decoyUntil:me.decoyUntil,shieldUntil:me.shieldUntil,turboUntil:me.turboUntil,visionUntil:me.visionUntil,lv:me.lv||1,ultiUsed:!!me.ultiUsed,ultiNext:!!me.ultiNext,smokeUntil:me.smokeUntil||0,fortUntil:me.fortUntil||0,airUntil:me.airUntil||0,stuckUntil:me.stuckUntil||0},
+    heroes:{p:{type:me.type,x:me.x,y:me.y,hp:me.hp,max:me.max,path:me.path,cdUntil:me.cdUntil,decoyUntil:me.decoyUntil,shieldUntil:me.shieldUntil,turboUntil:me.turboUntil,visionUntil:me.visionUntil,lv:me.lv||1,ultiUsed:!!me.ultiUsed,ultiNext:!!me.ultiNext,smokeUntil:me.smokeUntil||0,fortUntil:me.fortUntil||0,airUntil:me.airUntil||0,stuckUntil:me.stuckUntil||0,glowUntil:me.glowUntil||0,shellUsed:!!me.shellUsed,spikeUntil:me.spikeUntil||0},
             b:{type:foe.type,hp:foe.hp,max:foe.max,x:vis?foe.x:-9,y:vis?foe.y:-9,path:[],cdUntil:0,shieldUntil:0,turboUntil:0,visionUntil:0}},
     boosts:R.boosts,
     projs:R.projs.filter(p=>p.o===s||p.warn).map(p=>persp(p,s)),
     /* huellas del rival tal y como las ve el jugador: sin "decoy" y con "fake" solo si su héroe es Truco (si no, delataría el amago) */
-    marks:{b:R.marks[o].filter(m=>m.t!=="step"||HEROES[me.type].ears).filter(m=>!m.dud).map(m=>{const c=Object.assign({},m);delete c.decoy;if(m.t==="huella"){c.fake=!!HEROES[foe.type].fake;c.blur=!!HEROES[foe.type].stealth;}return c;}),
-      p:R.marks[s].filter(m=>m.t!=="step"||HEROES[foe.type].ears).map(m=>{if(!m.dud)return m;const c=Object.assign({},m);delete c.dud;return c;})},
+    marks:{b:R.marks[o].filter(m=>m.t!=="step"||HEROES[me.type].ears||me.glowUntil>R.now).filter(m=>!m.dud).map(m=>{const c=Object.assign({},m);delete c.decoy;if(m.t==="huella"){c.fake=!!HEROES[foe.type].fake;c.blur=!!HEROES[foe.type].stealth;}return c;}),
+      p:R.marks[s].filter(m=>m.t!=="step"||HEROES[foe.type].ears||foe.glowUntil>R.now).map(m=>{if(!m.dud)return m;const c=Object.assign({},m);delete c.dud;return c;})},
     ultiOn:!!R.ultiOn,ultiLv:R.ultiLv||0,fires:(R.fires||[]).map(f=>({d:sw(f.d),cells:f.cells,until:f.until})),
     mines:(R.mines||[]).filter(m=>m.o===s).map(m=>({x:m.x,y:m.y,until:m.until})),
     roots:(R.roots||[]).filter(m=>m.o===s).map(m=>({x:m.x,y:m.y,until:m.until})),
@@ -2358,7 +2381,7 @@ function persp(p,s){
   return q;
 }
 return {LV_MAX,ULTI_LV,lvBonus,N,D4,SIDES,ELX_MAX,ELX_START,ROUND_T,SUDDEN_T,HUELLA_T,BOOST_LIFE,HIDE_T,INVUL_T,HEROES,IDS,STARTERS,BOOSTS,
-  ULTIS,ULTI_T,ulti,rnd,pick,shuffle,key,inB,other,grid,inArea,allCells,areaOf,newRound,moveTo,fire,amago,decoyCost,DECOY_COST,DECOY_CD,tick,viewFor,persp};
+  ULTIS,ULTI_T,ulti,rnd,pick,shuffle,key,inB,other,grid,inArea,allCells,areaOf,patOf,newRound,moveTo,fire,amago,decoyCost,DECOY_COST,DECOY_CD,tick,viewFor,persp};
 })();
 /* ENGINE-END */
 
@@ -2463,6 +2486,7 @@ const TR=(()=>{
   Object.assign(I18N_EN,{"La ULTI se desbloquea en el nivel #":"ULTI unlocks at level #"});
   Object.assign(I18N_EN,{"Pinza": "Pinch", "Cangrejo": "Crab", "Pinzazo": "Claw snap", "Golpe en 1 casilla. Si se queda cerca, la pinza arrastra al rival a esa casilla y lo deja a la vista un momento.": "Hits 1 tile. If it lands next to the rival, the claw drags them onto that tile and reveals them for a moment.", "Nieve": "Frost", "Pingüino": "Penguin", "Rayo helado": "Ice beam", "Hielo en línea de 3. A quien golpea lo deja congelado 2 s, sin poder moverse.": "Ice in a line of 3. Whoever it hits is frozen for 2 s and can't move.", "Tinta": "Ink", "Pulpo": "Octopus", "Chorro de tinta": "Ink jet", "Golpe en 1 casilla. Su huella dura la mitad y, tras disparar, no deja pasos durante 4 s.": "Hits 1 tile. Its footprint lasts half as long and it leaves no steps for 4 s after shooting.", "Chispa": "Spark", "Hámster": "Hamster", "Llave chispeante": "Sparky wrench", "Golpe en 1 casilla. Su torreta dispara sola cada 9 s a una casilla al azar de la isla rival.": "Hits 1 tile. Its turret fires on its own every 9 s at a random tile of the rival island.", "Raíz": "Root", "Tocón": "Stump", "Raíces": "Roots", "Golpe en 1 casilla. Si falla, deja raíces ocultas 10 s: quien las pise queda atrapado 2 s y a la vista.": "Hits 1 tile. On a miss it leaves hidden roots for 10 s: whoever steps on them is stuck for 2 s and revealed.", "Tenaza": "Pincer", "Tu siguiente pinzazo golpea en cruz (5 casillas).": "Your next snap hits in a cross (5 tiles).", "Su siguiente golpe caerá en cruz": "Its next hit will land in a cross", "Ventisca": "Blizzard", "Congela la isla rival 1,5 s: el rival no puede moverse.": "Freezes the rival island for 1.5 s: the rival can't move.", "¡Ventisca! No puedes moverte 1,5 s": "Blizzard! You can't move for 1.5 s", "Nube de tinta": "Ink cloud", "5 s sin dejar huellas ni pasos.": "5 s without footprints or steps.", "Sobrecarga": "Overload", "La torreta dispara 3 veces seguidas.": "The turret fires 3 times in a row.", "¡La torreta va a disparar 3 veces!": "The turret is about to fire 3 times!", "Bosque": "Forest", "4 raíces ocultas en la isla rival.": "4 hidden roots on the rival island.", "¡Hay raíces ocultas en tu isla!": "There are hidden roots on your island!", "¡Congelado!": "Frozen!", "¡Arrastrado!": "Dragged!", "❄️ <b>¡Rival congelado!</b> No puede moverse 2 s: si sabes dónde está, ¡dispara!": "❄️ <b>Rival frozen!</b> They can't move for 2 s: if you know where they are, shoot!"});
   Object.assign(I18N_EN,{"¡Perdón!":"Sorry!","Las partidas online y con amigos se quedaban congeladas al empezar. Ya está arreglado. Gracias por tu paciencia: aquí tienes un regalo.":"Online and friend matches froze when starting. It's fixed now. Thanks for your patience: here's a gift.","RECOGER":"COLLECT"});
+  Object.assign(I18N_EN,{"Coraza": "Shell", "Tortuga": "Tortoise", "Cabezazo": "Headbutt", "Golpe en 1 casilla. Su caparazón para el primer golpe que recibe en cada ronda.": "Hits 1 cell. Its shell blocks the first hit it takes each round.", "Brillo": "Glimmer", "Luciérnaga": "Firefly", "Destello": "Flash", "Golpe en 1 casilla. Al disparar, su luz te deja ver los pasos del rival durante 2,5 s.": "Hits 1 cell. When it shoots, its light lets you see the rival's steps for 2.5 s.", "Mimo": "Mimic", "Camaleón": "Chameleon", "Imitación": "Imitation", "Ataca con la misma forma de disparo que el héroe rival.": "Attacks with the same shot shape as the rival hero.", "Cuerno": "Horn", "Rinoceronte": "Rhino", "Embestida": "Charge", "Golpe en toda una fila, lento y con aviso. Si el rival está en la fila de al lado, el temblor deja su huella a la vista.": "Hits a whole row, slow and telegraphed. If the rival is in the next row, the tremor reveals their footprint.", "Globo": "Puff", "Pez globo": "Pufferfish", "Pinchito": "Prick", "Golpe en 1 casilla. Si le golpean, se infla y deja al atacante a la vista 1,5 s.": "Hits 1 cell. When hit, it puffs up and reveals the attacker for 1.5 s.", "Refugio": "Shelter", "Recupera el caparazón: para el siguiente golpe.": "Gets its shell back: blocks the next hit.", "Ha recuperado el caparazón": "It got its shell back", "Luz total": "Full light", "Ves los pasos del rival durante 6 s.": "See the rival's steps for 6 s.", "¡Ve tus pasos! Quédate quieto": "It sees your steps! Stand still", "Copia perfecta": "Perfect copy", "Tu siguiente disparo copia la forma del rival y quita 2 vidas.": "Your next shot copies the rival's shape and deals 2 damage.", "Su siguiente golpe quita 2 vidas": "Their next hit deals 2 damage", "Estampida": "Stampede", "Tu siguiente embestida arrasa dos filas.": "Your next charge sweeps two rows.", "Su siguiente embestida arrasa dos filas": "Their next charge sweeps two rows", "Espinas": "Spines", "6 s: si el rival te dispara y falla, queda a la vista.": "6 s: if the rival shoots you and misses, they're revealed.", "Si fallas, te verá": "If you miss, it'll see you", "¡Caparazón!": "Shell!", "Su caparazón ha parado el golpe": "Its shell blocked the hit", "¡Te veo!": "Got you!", "¡Te ha visto!": "It saw you!"});
   Object.assign(I18N_EN,{"Escalón # de #":"Tier # of #","Temporada #":"Season #"," · ¡fichas dobles para ponerte al día!":" · double tokens to catch up!","Quedan # días · ¡fichas dobles para ponerte al día!":"# days left · double tokens to catch up!","Nivel #":"Level #","de #":"of #","Nivel":"Level","Quita # vida":"Deals # damage","Quita # vidas":"Deals # damage"});
   Object.assign(I18N_EN,{"Batalla":"Battle","Al instante, contra rivales de tu nivel · trofeos, monedas, llaves y fichas":"Instant, against rivals of your level · trophies, coins, keys and tokens","Entrenamiento: elige tú la dificultad":"Training: pick the difficulty yourself","Entreno #":"Training #"});
   Object.assign(I18N_EN,{"¿Nos ayudas a mejorar?":"Help us improve?","Enviar estadísticas anónimas de cómo juegas (partidas, héroes, dónde te atascas) nos ayuda a hacer AMAGO más divertido. Sin anuncios, sin datos personales.":"Sending anonymous stats about how you play (matches, heroes, where you get stuck) helps us make AMAGO more fun. No ads, no personal data.","Puedes cambiarlo cuando quieras en Ajustes.":"You can change it anytime in Settings.","SÍ, CLARO":"SURE","No, gracias":"No, thanks"});
@@ -4419,7 +4443,7 @@ function update(R,dt){
   GFX.animate(foe,t,{act:aB&&aB.k,actT:aB?t-aB.t:0});
   /* casillas */
   const canShoot=R.elx.p>=Hm.cost&&R.now>=me.cdUntil&&!R.paused&&!R.over;
-  const hoverCells=hover&&canShoot?areaOf(Hm.pat,hover.x,hover.y):[];
+  const hoverCells=hover&&canShoot?areaOf(AMAGO.patOf(R,"p"),hover.x,hover.y):[];
   const myProjs=R.projs.filter(p=>p.o==="p"),inc=R.projs.filter(p=>p.o==="b"&&p.warn);
   /* si viene un ataque a tu casilla: el héroe late en rojo (antes se volvía medio transparente) y el aviso se dibuja por encima */
   const inDanger=inc.some(p=>inArea(p.cells,me.x,me.y));
@@ -6122,7 +6146,7 @@ const TUT={
     B3.reveal(foe.x,foe.y,0);
     /* 4. tu huella te delata: escapa */
     EV.add("tut",{s:"escape"});
-    const fp=[me.x,me.y],cells=AMAGO.areaOf(HEROES[foe.type].pat,fp[0],fp[1]);
+    const fp=[me.x,me.y],cells=AMAGO.areaOf(AMAGO.patOf(R,"b"),fp[0],fp[1]);
     const d=c=>Math.abs(c[0]-fp[0])+Math.abs(c[1]-fp[1]);
     const safe=AMAGO.allCells().filter(([x,y])=>!AMAGO.inArea(cells,x,y)).sort((a,b)=>d(a)-d(b)||Math.abs(a[1]-fp[1])-Math.abs(b[1]-fp[1]))[0];
     this.point(()=>B3.screenPos("p",safe[0],safe[1],.2));
@@ -6571,6 +6595,8 @@ function onlineEv(m){
     case "burn":ui.burn(m.s);break;
     case "frozen":ui.frozen(m.s,m.x,m.y);break;
     case "pinched":ui.pinched(m.s,m.x,m.y);break;
+    case "shell":ui.shell(m.s);break;
+    case "puffed":ui.puffed(m.s,m.x,m.y);break;
     case "stuck":ui.stuck(m.s,m.x,m.y);break;
   }
 }
@@ -6613,7 +6639,7 @@ function buildArena(){
   ${G.tutorial?"":`<button class="emob" data-a="emo" aria-label="Reacciones">${CHAT_ICO}</button><div class="emopick" id="emopick">${EMOS.map(e=>`<button data-a="emosend" data-e="${e}">${TT(EMO_TXT[e])}</button>`).join("")}</div>`}
   <div class="gbottom">
     ${R.ultiOn&&AMAGO.ULTIS[hp.type]?`<button class="ultib off" id="ultib" data-a="ulti" aria-label="ULTI"><span class="uring" id="uring"></span><span class="uic">${AMAGO.ULTIS[hp.type].i}</span><span class="ulb out">ULTI</span><span class="unm out" id="unm">${TT(AMAGO.ULTIS[hp.type].n)}</span></button>`:""}<div class="ebar" id="ebar"><span class="elbl">energía · se recarga sola</span><span class="elxn out" id="elxn">5</span><div class="esegs" id="esegs">${Array.from({length:ELX_MAX},(_,i)=>`<i class="${i===H.cost-1?"cost":""}"><b></b></i>`).join("")}</div></div>
-    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">toca tu isla</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(H.pat)}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">toca la isla roja</small><b class="acost">💧${H.cost}</b></button>${(R.mod||{}).noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">huella falsa</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
+    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">toca tu isla</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(AMAGO.patOf(R,"p"))}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">toca la isla roja</small><b class="acost">💧${H.cost}</b></button>${(R.mod||{}).noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">huella falsa</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
   </div></div>`;
   B3.build($("#gl"),R,curArena());B3.onTile=onTile;B3.onRestore=()=>{if(R&&UI.screen==="game")B3.build($("#gl"),R,curArena());};
 }
@@ -6753,6 +6779,8 @@ const ui={
   ping(){sfx("radar");},
   web(d){if(UI.screen!=="game")return;sfx("web");if(d==="p")toast("webs","🕸️ <b>¡Telarañas!</b> Si pisas una, quedas atrapado 2 s y el rival te ve. Rodéalas.");},
   frozen(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"❄️ "+TT("¡Congelado!"),"bad");sfx("hurt");buzz([30,20,30]);vignette();}else if(x>=0){const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"❄️ "+TT("¡Congelado!"),"big");sfx("near");}else{toast("frz","❄️ <b>¡Rival congelado!</b> No puede moverse 2 s: si sabes dónde está, ¡dispara!");sfx("near");}},
+  shell(s){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🐢 "+TT("¡Caparazón!"),"big");sfx("near");}else toast("shell_"+Date.now(),"🐢 "+TT("Su caparazón ha parado el golpe"));},
+  puffed(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"🐡 "+TT("¡Te veo!"),"big");sfx("near");}else{const c=B3.heroScreen();floatText(c.x,c.y,"🐡 "+TT("¡Te ha visto!"),"bad");buzz(30);}},
   pinched(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🦀 "+TT("¡Arrastrado!"),"bad");sfx("hurt");buzz(30);}else{const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"🦀 "+TT("¡A la vista!"),"big");sfx("near");}},
   stuck(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🕸️ "+TT("¡Atrapado!"),"bad");sfx("hurt");buzz([30,20,30]);vignette();}
     else{const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"🕸️ "+TT("¡Atrapado! ¡Dale!"),"near");sfx("radar");}},

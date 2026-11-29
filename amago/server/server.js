@@ -315,6 +315,14 @@ function makeHooks(room) {
       ev(s, { e: "frozen", s: "p", x, y });
       ev(other(s), { e: "frozen", s: "b", x: -9, y: -9 });
     },
+    shell(s) {
+      ev(s, { e: "shell", s: "p" });
+      ev(other(s), { e: "shell", s: "b" });
+    },
+    puffed(s, x, y) {
+      ev(s, { e: "puffed", s: "p", x, y });
+      ev(other(s), { e: "puffed", s: "b", x: -9, y: -9 });
+    },
     pinched(s, x, y) {
       ev(s, { e: "pinched", s: "p", x, y });
       ev(other(s), { e: "pinched", s: "b", x, y });
