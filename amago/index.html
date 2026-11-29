@@ -2346,7 +2346,7 @@ function viewFor(R,s){
     mines:(R.mines||[]).filter(m=>m.o===s).map(m=>({x:m.x,y:m.y,until:m.until})),
     roots:(R.roots||[]).filter(m=>m.o===s).map(m=>({x:m.x,y:m.y,until:m.until})),
     lava:R.lava||null,cover:R.cover?{x:R.cover.x,y:R.cover.y,used:{p:R.cover.used[s],b:R.cover.used[o]}}:null,wind:R.wind||null,
-    dmg:{p:R.dmg[s],b:R.dmg[o]}};
+    dmg:{p:R.dmg[s],b:R.dmg[o]},mod:R.mod||{}};
 }
 function persp(p,s){
   const sw=x=>x===s?"p":"b";
@@ -6609,7 +6609,7 @@ function buildArena(){
   ${G.tutorial?"":`<button class="emob" data-a="emo" aria-label="Reacciones">${CHAT_ICO}</button><div class="emopick" id="emopick">${EMOS.map(e=>`<button data-a="emosend" data-e="${e}">${TT(EMO_TXT[e])}</button>`).join("")}</div>`}
   <div class="gbottom">
     ${R.ultiOn&&AMAGO.ULTIS[hp.type]?`<button class="ultib off" id="ultib" data-a="ulti" aria-label="ULTI"><span class="uring" id="uring"></span><span class="uic">${AMAGO.ULTIS[hp.type].i}</span><span class="ulb out">ULTI</span><span class="unm out" id="unm">${TT(AMAGO.ULTIS[hp.type].n)}</span></button>`:""}<div class="ebar" id="ebar"><span class="elbl">energía · se recarga sola</span><span class="elxn out" id="elxn">5</span><div class="esegs" id="esegs">${Array.from({length:ELX_MAX},(_,i)=>`<i class="${i===H.cost-1?"cost":""}"><b></b></i>`).join("")}</div></div>
-    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">toca tu isla</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(H.pat)}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">toca la isla roja</small><b class="acost">💧${H.cost}</b></button>${R.mod.noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">huella falsa</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
+    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">toca tu isla</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(H.pat)}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">toca la isla roja</small><b class="acost">💧${H.cost}</b></button>${(R.mod||{}).noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">huella falsa</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
   </div></div>`;
   B3.build($("#gl"),R,curArena());B3.onTile=onTile;B3.onRestore=()=>{if(R&&UI.screen==="game")B3.build($("#gl"),R,curArena());};
 }
