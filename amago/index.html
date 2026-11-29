@@ -2642,8 +2642,15 @@ ICO.fix(document.body);
 document.documentElement.style.setProperty("--ico-lock",ICO.uri("lock"));
 const SERVER=window.AMAGO_SERVER||"";
 /* versión web en portales (itch.io…): botón para llevarse el juego al móvil; en portales que no admiten enlaces a tiendas va apagado */
-const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|web)$/.test(q||"")?q:"";}catch(e){return "";}})();
-if(PORTAL==="crazygames")window.AMAGO_PORTAL_LINKS=false;
+const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|gamedistribution|web)$/.test(q||"")?q:"";}catch(e){return "";}})();
+if(PORTAL==="crazygames"||PORTAL==="gamedistribution")window.AMAGO_PORTAL_LINKS=false;
+/* GameDistribution (solo en su portal): su envoltorio pone el SDK y los anuncios. Aquí solo se pide un anuncio al volver al menú
+   tras una partida: como mucho uno cada 3 partidas y cada 3 minutos, nunca dentro de una partida. En la app y en el resto de webs, nada. */
+const GDAD={on:PORTAL==="gamedistribution",n:0,last:Date.now(),pend:false,
+  init(){if(!this.on)return;addEventListener("message",e=>{const d=e.data;if(!d||d.amago!=="gd")return;
+    try{if(d.ev==="pause"&&AU.ctx)AU.ctx.suspend();else if(d.ev==="resume"&&AU.ctx&&!document.hidden)AU.ctx.resume();}catch(_){}});},
+  afterMatch(){if(!this.on||!this.pend)return;this.pend=false;this.n++;const now=Date.now();if(this.n<3||now-this.last<180000)return;
+    this.n=0;this.last=now;try{window.parent.postMessage({amago:"gd",ad:"midroll"},"*");}catch(e){}}};
 /* SDK de CrazyGames (solo en su portal): avisa de cuándo termina la carga y cuándo hay partida en juego, que es lo que ellos miden */
 const CG={on:PORTAL==="crazygames",sdk:null,playing:false,handled:false,readyP:null,_rdy:null,
   init(){if(!this.on)return;this.readyP=new Promise(r=>this._rdy=r);
@@ -5019,6 +5026,7 @@ function placeHand(el,x,y){el.style.left=Math.max(6,Math.min(innerWidth-64,x))+"
 function showHome(){
   CG.play(false);
   gameFxOff();UI.screen="home";stopLoop();app.className="home";setBg();ensureDay();MUS.play("menu");
+  setTimeout(()=>GDAD.afterMatch(),400);
   if(GFX)GFX.loadArena(arenaOf(S.tro).a.k);/* al subir de arena, que el escenario nuevo ya esté listo para la siguiente partida */
   S.news=S.news||{};
   /* premios del camino de trofeos: se entregan solos al volver a Inicio (antes se quedaban sin cobrar) */
@@ -6376,7 +6384,7 @@ async function endMatch(){
   }
   if(G.forceDelta!=null){delta=G.forceDelta;if(!G.left)note="";}/* online: los trofeos los calcula el servidor */
   if(G.left&&!note)note="🏳️ Tu rival abandonó la partida: la victoria es tuya.";
-  S.tro=Math.max(0,S.tro+delta);S.troMax=Math.max(S.troMax||0,S.tro);S.games++;S.lastLoss=!win&&!draw;S.lastPlay=today();
+  S.tro=Math.max(0,S.tro+delta);S.troMax=Math.max(S.troMax||0,S.tro);S.games++;GDAD.pend=true;S.lastLoss=!win&&!draw;S.lastPlay=today();
   /* monedas por victoria (tope diario) y primera victoria del día */
   let coins=0,pp=0,firstWin=false,keysGot=0;
   if(win){
@@ -6981,7 +6989,7 @@ document.addEventListener("visibilitychange",()=>{lastT=performance.now();
 
 fxInit();
 function bootGame(){
-  CG.init();
+  CG.init();GDAD.init();
   if(PAY.native)PAY.init();/* productos y precios de Apple; sin productos creados, la tienda sigue sin compras */
   if(GFX){try{GFX.bakePortraits();}catch(e){console.warn("Sin retratos 3D",e);}}
   EV.add("app_open",{ms:Math.round(performance.now()),games:S.games,app:!!window.AMAGO_APP});CLOUD.init();
