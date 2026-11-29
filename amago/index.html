@@ -6574,7 +6574,7 @@ function netMsg(m){
     case "oppPicked":if(G){G.oppReady=true;if(UI.screen==="pick")showPick();}break;
     case "roundStart":onlineRoundStart(m);break;
     case "go":if(R){R.paused=false;}break;
-    case "view":if(R&&UI.screen==="game"&&!R.over){const path=R.heroes.p.path;R=m.v;if(!R.heroes.p.path.length&&path.length&&R.now-(G.lastMove||0)<.3)R.heroes.p.path=path;}break;
+    case "view":if(R&&UI.screen==="game"&&!R.over){const path=R.heroes.p.path;R=m.v;if(!R.heroes.p.path.length&&path.length&&R.now>=(G.lastMove||0)&&R.now-(G.lastMove||0)<.3)R.heroes.p.path=path;}break;
     case "ev":onlineEv(m);break;
     case "roundEnd":onlineRoundEnd(m);break;
     case "matchEnd":onlineMatchEnd(m);break;
@@ -6585,7 +6585,7 @@ function netMsg(m){
 }
 async function onlineRoundStart(m){
   CG.play(true);
-  R=m.view;R.paused=true;recReset();EV.add("round_start",{n:m.round,hero:m.you,opp:m.opp,mode:G.ranked?"online":"amigos"});
+  R=m.view;R.paused=true;recReset();G.pendFire=0;G.lastMove=0;/* el reloj de cada ronda empieza en 0: lo de la ronda anterior no puede bloquear disparos */EV.add("round_start",{n:m.round,hero:m.you,opp:m.opp,mode:G.ranked?"online":"amigos"});
   await vsAndCountdown(m.you,m.opp);
   toast("controls","👇 Toca <b>tu tablero</b> para moverte · 👆 toca el <b>ROJO</b> para disparar. Todo cuesta 💧 energía.");
 }
@@ -6973,7 +6973,7 @@ function onTile(b,x,y){
   if(R.now<AMAGO.HIDE_T){const c=B3.screenPos("b",x,y);floatText(c.x,c.y,"🫣 ¡Escóndete primero!","miss");return;}
   if(G.online){
     if(R.elx.p<H.cost){ui.noElx();const c=B3.screenPos("b",x,y);floatText(c.x,c.y,`Faltan ${Math.ceil(H.cost-R.elx.p)} 💧`,"miss");return;}
-    if(R.now<me.cdUntil||(G.pendFire&&R.now-G.pendFire<.6)){sfx("nope");return;}
+    if(R.now<me.cdUntil||(G.pendFire&&R.now>=G.pendFire&&R.now-G.pendFire<.6)){sfx("nope");return;}
     G.pendFire=R.now;sfx("shoot");netSend({t:"fire",x,y});return;
   }
   const r=AMAGO.fire(R,"p",x,y,ui);
