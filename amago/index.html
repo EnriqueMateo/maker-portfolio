@@ -6574,6 +6574,7 @@ function netMsg(m){
     case "oppPicked":if(G){G.oppReady=true;if(UI.screen==="pick")showPick();}break;
     case "roundStart":onlineRoundStart(m);break;
     case "go":if(R){R.paused=false;}break;
+    case "fireNo":{G.pendFire=0;EV.add("fire_no",{r:m.r,t:R?Math.round(R.now):-1,rd:G.round});if(R&&UI.screen==="game"){const me=R.heroes.p,H=HEROES[me.type];const tx=m.r==="elx"?TT("Faltan")+" 💧":m.r==="hide"?"🫣 "+TT("¡Escóndete primero!"):m.r==="cd"?"⏳":"";if(tx){const c=B3.heroScreen();floatText(c.x,c.y,tx,"miss");}if(m.r==="elx")ui.noElx();}break;}
     case "view":if(R&&UI.screen==="game"&&!R.over){const path=R.heroes.p.path;R=m.v;if(!R.heroes.p.path.length&&path.length&&R.now>=(G.lastMove||0)&&R.now-(G.lastMove||0)<.3)R.heroes.p.path=path;}break;
     case "ev":onlineEv(m);break;
     case "roundEnd":onlineRoundEnd(m);break;

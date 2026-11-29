@@ -719,7 +719,11 @@ function handle(ws, m) {
       if (!Number.isInteger(x) || !Number.isInteger(y)) return;
       if (m.t === "move") E.moveTo(room.R, s, x, y);
       else if (m.t === "amago") E.amago(room.R, s, x, y, room.hooks);
-      else E.fire(room.R, s, x, y, room.hooks);
+      else {
+        // si el servidor no acepta el disparo, se lo dice al jugador (antes el toque se perdía sin aviso)
+        const r = E.fire(room.R, s, x, y, room.hooks);
+        if (r !== "ok") send(ws, { t: "fireNo", r });
+      }
       break;
     }
     case "rematch": {
