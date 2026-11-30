@@ -1576,6 +1576,7 @@ body.gazing::after{content:"";position:fixed;inset:0;pointer-events:none;z-index
 .gbottom .ebar{position:relative}.gbottom .ebar .elbl{position:absolute;right:12px;top:-15px;font:700 11px/1 system-ui,sans-serif;color:#dff3ff;text-shadow:0 1px 0 var(--ink),1px 0 0 var(--ink),-1px 0 0 var(--ink),0 -1px 0 var(--ink);letter-spacing:.2px}
 /* ULTI: botón redondo dorado sobre la barra de energía (se carga en 15 s, una vez por ronda) */
 .ultib{position:absolute;left:10px;bottom:calc(100% + 10px);width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 45%,#f08a00);box-shadow:0 5px 0 var(--ink),0 0 0 0 #ffe06600,inset 0 -6px 0 #0002,inset 0 3px 0 #fff8;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;color:#fff;z-index:6;-webkit-tap-highlight-color:transparent}
+@media (min-aspect-ratio:5/4) and (min-width:700px){.g3 .ultib{left:-92px;bottom:8px}}
 .ultib .uic{font-size:32px;line-height:1;margin-top:-8px;filter:drop-shadow(0 2px 0 #0005)}
 .ultib .ulb{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.5px}
 .ultib .unm{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;font-weight:900;color:#ffe066;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -2487,7 +2488,7 @@ const TR=(()=>{
   Object.assign(I18N_EN,{"Pinza": "Pinch", "Cangrejo": "Crab", "Pinzazo": "Claw snap", "Golpe en 1 casilla. Si se queda cerca, la pinza arrastra al rival a esa casilla y lo deja a la vista un momento.": "Hits 1 tile. If it lands next to the rival, the claw drags them onto that tile and reveals them for a moment.", "Nieve": "Frost", "Pingüino": "Penguin", "Rayo helado": "Ice beam", "Hielo en línea de 3. A quien golpea lo deja congelado 2 s, sin poder moverse.": "Ice in a line of 3. Whoever it hits is frozen for 2 s and can't move.", "Tinta": "Ink", "Pulpo": "Octopus", "Chorro de tinta": "Ink jet", "Golpe en 1 casilla. Su huella dura la mitad y, tras disparar, no deja pasos durante 4 s.": "Hits 1 tile. Its footprint lasts half as long and it leaves no steps for 4 s after shooting.", "Chispa": "Spark", "Hámster": "Hamster", "Llave chispeante": "Sparky wrench", "Golpe en 1 casilla. Su torreta dispara sola cada 9 s a una casilla al azar de la isla rival.": "Hits 1 tile. Its turret fires on its own every 9 s at a random tile of the rival island.", "Raíz": "Root", "Tocón": "Stump", "Raíces": "Roots", "Golpe en 1 casilla. Si falla, deja raíces ocultas 10 s: quien las pise queda atrapado 2 s y a la vista.": "Hits 1 tile. On a miss it leaves hidden roots for 10 s: whoever steps on them is stuck for 2 s and revealed.", "Tenaza": "Pincer", "Tu siguiente pinzazo golpea en cruz (5 casillas).": "Your next snap hits in a cross (5 tiles).", "Su siguiente golpe caerá en cruz": "Its next hit will land in a cross", "Ventisca": "Blizzard", "Congela la isla rival 1,5 s: el rival no puede moverse.": "Freezes the rival island for 1.5 s: the rival can't move.", "¡Ventisca! No puedes moverte 1,5 s": "Blizzard! You can't move for 1.5 s", "Nube de tinta": "Ink cloud", "5 s sin dejar huellas ni pasos.": "5 s without footprints or steps.", "Sobrecarga": "Overload", "La torreta dispara 3 veces seguidas.": "The turret fires 3 times in a row.", "¡La torreta va a disparar 3 veces!": "The turret is about to fire 3 times!", "Bosque": "Forest", "4 raíces ocultas en la isla rival.": "4 hidden roots on the rival island.", "¡Hay raíces ocultas en tu isla!": "There are hidden roots on your island!", "¡Congelado!": "Frozen!", "¡Arrastrado!": "Dragged!", "❄️ <b>¡Rival congelado!</b> No puede moverse 2 s: si sabes dónde está, ¡dispara!": "❄️ <b>Rival frozen!</b> They can't move for 2 s: if you know where they are, shoot!"});
   Object.assign(I18N_EN,{"¡Perdón!":"Sorry!","Las partidas online y con amigos se quedaban congeladas al empezar. Ya está arreglado. Gracias por tu paciencia: aquí tienes un regalo.":"Online and friend matches froze when starting. It's fixed now. Thanks for your patience: here's a gift.","RECOGER":"COLLECT"});
   Object.assign(I18N_EN,{"Coraza": "Shell", "Tortuga": "Tortoise", "Cabezazo": "Headbutt", "Golpe en 1 casilla. Su caparazón para el primer golpe que recibe en cada ronda.": "Hits 1 cell. Its shell blocks the first hit it takes each round.", "Brillo": "Glimmer", "Luciérnaga": "Firefly", "Destello": "Flash", "Golpe en 1 casilla. Al disparar, su luz te deja ver los pasos del rival durante 2,5 s.": "Hits 1 cell. When it shoots, its light lets you see the rival's steps for 2.5 s.", "Mimo": "Mimic", "Camaleón": "Chameleon", "Imitación": "Imitation", "Ataca con la misma forma de disparo que el héroe rival.": "Attacks with the same shot shape as the rival hero.", "Cuerno": "Horn", "Rinoceronte": "Rhino", "Embestida": "Charge", "Golpe en toda una fila, lento y con aviso. Si el rival está en la fila de al lado, el temblor deja su huella a la vista.": "Hits a whole row, slow and telegraphed. If the rival is in the next row, the tremor reveals their footprint.", "Globo": "Puff", "Pez globo": "Pufferfish", "Pinchito": "Prick", "Golpe en 1 casilla. Si le golpean, se infla y deja al atacante a la vista 1,5 s.": "Hits 1 cell. When hit, it puffs up and reveals the attacker for 1.5 s.", "Refugio": "Shelter", "Recupera el caparazón: para el siguiente golpe.": "Gets its shell back: blocks the next hit.", "Ha recuperado el caparazón": "It got its shell back", "Luz total": "Full light", "Ves los pasos del rival durante 6 s.": "See the rival's steps for 6 s.", "¡Ve tus pasos! Quédate quieto": "It sees your steps! Stand still", "Copia perfecta": "Perfect copy", "Tu siguiente disparo copia la forma del rival y quita 2 vidas.": "Your next shot copies the rival's shape and deals 2 damage.", "Su siguiente golpe quita 2 vidas": "Their next hit deals 2 damage", "Estampida": "Stampede", "Tu siguiente embestida arrasa dos filas.": "Your next charge sweeps two rows.", "Su siguiente embestida arrasa dos filas": "Their next charge sweeps two rows", "Espinas": "Spines", "6 s: si el rival te dispara y falla, queda a la vista.": "6 s: if the rival shoots you and misses, they're revealed.", "Si fallas, te verá": "If you miss, it'll see you", "¡Caparazón!": "Shell!", "Su caparazón ha parado el golpe": "Its shell blocked the hit", "¡Te veo!": "Got you!", "¡Te ha visto!": "It saw you!"});
-  Object.assign(I18N_EN,{"¡A POR LA PRIMERA PARTIDA!":"ON TO YOUR FIRST MATCH!","Escalón # de #":"Tier # of #","Temporada #":"Season #"," · ¡fichas dobles para ponerte al día!":" · double tokens to catch up!","Quedan # días · ¡fichas dobles para ponerte al día!":"# days left · double tokens to catch up!","Nivel #":"Level #","de #":"of #","Nivel":"Level","Quita # vida":"Deals # damage","Quita # vidas":"Deals # damage"});
+  Object.assign(I18N_EN,{"WASD / flechas":"WASD / arrows","clic en el rojo":"click the red","tecla E":"key E","⌨️ <b>WASD</b> o <b>flechas</b>: moverte · 🖱️ <b>clic en el ROJO</b>: disparar · <b>E</b>: amago · <b>Q</b>: ULTI":"⌨️ <b>WASD</b> or <b>arrows</b>: move · 🖱️ <b>click the RED</b>: shoot · <b>E</b>: fake-out · <b>Q</b>: ULTI","¡A POR LA PRIMERA PARTIDA!":"ON TO YOUR FIRST MATCH!","Escalón # de #":"Tier # of #","Temporada #":"Season #"," · ¡fichas dobles para ponerte al día!":" · double tokens to catch up!","Quedan # días · ¡fichas dobles para ponerte al día!":"# days left · double tokens to catch up!","Nivel #":"Level #","de #":"of #","Nivel":"Level","Quita # vida":"Deals # damage","Quita # vidas":"Deals # damage"});
   Object.assign(I18N_EN,{"Batalla":"Battle","Al instante, contra rivales de tu nivel · trofeos, monedas, llaves y fichas":"Instant, against rivals of your level · trophies, coins, keys and tokens","Entrenamiento: elige tú la dificultad":"Training: pick the difficulty yourself","Entreno #":"Training #"});
   Object.assign(I18N_EN,{"¿Nos ayudas a mejorar?":"Help us improve?","Enviar estadísticas anónimas de cómo juegas (partidas, héroes, dónde te atascas) nos ayuda a hacer AMAGO más divertido. Sin anuncios, sin datos personales.":"Sending anonymous stats about how you play (matches, heroes, where you get stuck) helps us make AMAGO more fun. No ads, no personal data.","Puedes cambiarlo cuando quieras en Ajustes.":"You can change it anytime in Settings.","SÍ, CLARO":"SURE","No, gracias":"No, thanks"});
   Object.assign(I18N_EN,{"No hemos podido comprobar esta compra con Apple. Si te la han cobrado, escríbenos desde Ajustes → Soporte y lo arreglamos.":"We couldn't verify this purchase with Apple. If you were charged, contact us from Settings → Support and we'll fix it."});
@@ -4272,8 +4273,11 @@ function build(canvasEl,R,k){
   canvas.addEventListener("pointerdown",onDown);canvas.addEventListener("pointermove",onMove);canvas.addEventListener("pointerup",onUp);canvas.addEventListener("pointercancel",onUp);aim=null;canvas.addEventListener("pointerleave",onLeave);
   window.addEventListener("resize",resize);
 }
+let LAND=false;
 function fitCamera(aspect){
-  const dir=V(0,1,.64).normalize(),tgt=V(0,0,-.3);camTgt=tgt;
+  /* pantalla apaisada (ordenador): las dos islas una al lado de la otra (la tuya a la izquierda) y el tablero mucho más grande */
+  LAND=aspect>1.25;
+  const dir=LAND?V(.7,1,0).normalize():V(0,1,.64).normalize(),tgt=LAND?V(.35,0,0):V(0,0,-.3);camTgt=tgt;
   const corners=[V(-2.68,0,-5.6),V(2.68,0,-5.6),V(-2.68,0,5.6),V(2.68,0,5.6),V(-2.68,.9,-5.6),V(2.68,.9,-5.6)];
   /* hueco libre de verdad: entre el aviso de arriba y la barra de abajo (se mide en pantalla) */
   let yt=.79,yb=-.6;
@@ -6042,7 +6046,7 @@ async function startRound(){
   if(G.camp){if(campLv().boss){await sleep(650);if(R&&!R.over){sfx("roar");B3.shake(.35);}if(R&&!R.over)bossBanner(campLv().foe,"👑 "+TT(campLv().n).toUpperCase(),TT(campLv().intro),2300);}return;}
   if(G.tut)TUT.go();
   else if(G.tutorial&&G.round===1){toast("tut1","🫣 Tu héroe está escondido en tu isla <b>verde</b>. El rival, en la <b>roja</b>: ¡adivina dónde y dispárale!");tutHand();}
-  else toast("controls","👇 Toca <b>tu tablero</b> para moverte · 👆 toca el <b>ROJO</b> para disparar. Todo cuesta 💧 energía.");
+  else ctrlTip();
 }
 /* tutorial: una mano señala una casilla roja cerca del rival hasta que disparas por primera vez */
 function tutHand(){
@@ -6590,7 +6594,7 @@ async function onlineRoundStart(m){
   CG.play(true);
   R=m.view;R.paused=true;recReset();G.pendFire=0;G.lastMove=0;/* el reloj de cada ronda empieza en 0: lo de la ronda anterior no puede bloquear disparos */EV.add("round_start",{n:m.round,hero:m.you,opp:m.opp,mode:G.ranked?"online":"amigos"});
   await vsAndCountdown(m.you,m.opp);
-  toast("controls","👇 Toca <b>tu tablero</b> para moverte · 👆 toca el <b>ROJO</b> para disparar. Todo cuesta 💧 energía.");
+  ctrlTip();
 }
 function onlineEv(m){
   if(!R||UI.screen!=="game")return;
@@ -6650,7 +6654,7 @@ function buildArena(){
   ${G.tutorial?"":`<button class="emob" data-a="emo" aria-label="Reacciones">${CHAT_ICO}</button><div class="emopick" id="emopick">${EMOS.map(e=>`<button data-a="emosend" data-e="${e}">${TT(EMO_TXT[e])}</button>`).join("")}</div>`}
   <div class="gbottom">
     ${R.ultiOn&&AMAGO.ULTIS[hp.type]?`<button class="ultib off" id="ultib" data-a="ulti" aria-label="ULTI"><span class="uring" id="uring"></span><span class="uic">${AMAGO.ULTIS[hp.type].i}</span><span class="ulb out">ULTI</span><span class="unm out" id="unm">${TT(AMAGO.ULTIS[hp.type].n)}</span></button>`:""}<div class="ebar" id="ebar"><span class="elbl">energía · se recarga sola</span><span class="elxn out" id="elxn">5</span><div class="esegs" id="esegs">${Array.from({length:ELX_MAX},(_,i)=>`<i class="${i===H.cost-1?"cost":""}"><b></b></i>`).join("")}</div></div>
-    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">toca tu isla</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(AMAGO.patOf(R,"p"))}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">toca la isla roja</small><b class="acost">💧${H.cost}</b></button>${(R.mod||{}).noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">huella falsa</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
+    <div class="acts v2"><button class="act ab mv" data-a="acthint" data-b="p" title="Moverte una casilla"><span class="aic">👟</span><span class="alb">moverse</span><small class="asub">${KB_OK()?"WASD / flechas":"toca tu isla"}</small><b class="acost">💧${H.mc}</b></button><button class="act ab at" data-a="acthint" data-b="b" title="${H.a}"><span class="aic">${patIcon(AMAGO.patOf(R,"p"))}</span><span class="alb">${H.a.toLowerCase()}</span><small class="asub">${KB_OK()?"clic en el rojo":"toca la isla roja"}</small><b class="acost">💧${H.cost}</b></button>${(R.mod||{}).noAmago||(G.tutorial&&!(G.tut&&G.round>=2))?"":`<button class="act amagob ab" id="amagob" data-a="amago" aria-label="Amago: huella falsa en tu isla"><span class="aic">🎭</span><span class="alb">amago</span><small class="asub">${KB_OK()?"tecla E":"huella falsa"}</small><b class="acost">💧${AMAGO.decoyCost({type:hp.type})}</b></button>`}<span class="act bst" id="bst"></span></div>
   </div></div>`;
   B3.build($("#gl"),R,curArena());B3.onTile=onTile;B3.onRestore=()=>{if(R&&UI.screen==="game")B3.build($("#gl"),R,curArena());};
 }
@@ -6711,6 +6715,10 @@ function renderStatus(){
 /* ================= efectos ================= */
 /* avisos en cola: antes uno nuevo pisaba al anterior en el mismo fotograma y este quedaba "visto" sin verse */
 const TQ=[];let tqOn=null;
+/* consejo de controles: en ordenador (ratón y pantalla ancha) se enseña el teclado */
+const KB_OK=()=>matchMedia("(pointer:fine) and (min-aspect-ratio:5/4)").matches;
+function ctrlTip(){if(KB_OK())toast("keys","⌨️ <b>WASD</b> o <b>flechas</b>: moverte · 🖱️ <b>clic en el ROJO</b>: disparar · <b>E</b>: amago · <b>Q</b>: ULTI");
+  else toast("controls","👇 Toca <b>tu tablero</b> para moverte · 👆 toca el <b>ROJO</b> para disparar. Todo cuesta 💧 energía.");}
 function toast(k,txt){
   if(S.tips[k]||TQ.some(q=>q.k===k)||(tqOn&&tqOn.k===k))return;
   /* como mucho un aviso por ronda (y uno en la elección de héroe): los demás salen otro día, cuando toquen */
@@ -6954,6 +6962,24 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Enter"&&UI.modal){if(UI.modal.k==="name")$("[data-a=namesave]")?.click();if(UI.modal.k==="tutname")$("[data-a=tutnamesave]")?.click();if(UI.modal.k==="acc"&&UI.modal.m!=="me")$(UI.modal.m==="login"?"[data-a=acclogin]":"[data-a=accreg]")?.click();if(UI.modal.k==="friends"&&$("#codeinp")===document.activeElement)$("[data-a=netjoin]")?.click();}
+});
+/* teclado en ordenador: WASD/flechas mueven una casilla en la dirección de la pantalla (vale en vertical y en apaisado),
+   el ratón apunta y dispara; E = amago, Q = ULTI. Así no hay que llevar el ratón de una isla a otra */
+const KDIR={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
+document.addEventListener("keydown",e=>{
+  if(UI.screen!=="game"||!R||R.over||R.paused||UI.modal||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target&&e.target.closest&&e.target.closest("input,textarea"))return;
+  const k=(e.key||"").toLowerCase(),dv=KDIR[k];
+  if(dv){e.preventDefault();const me=R.heroes.p;if(e.repeat&&me.path.length>1)return;
+    if(G.decoyArm){G.decoyArm=false;$("#amagob")&&$("#amagob").classList.remove("on");}
+    const base=me.path.length?me.path[me.path.length-1]:[me.x,me.y],b0=B3.screenPos("p",base[0],base[1],0);
+    let best=null,bd=.5;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=base[0]+dx,ny=base[1]+dy;if(nx<0||ny<0||nx>4||ny>4)continue;
+      const p=B3.screenPos("p",nx,ny,0),vx=p.x-b0.x,vy=p.y-b0.y,l=Math.hypot(vx,vy)||1,d=(vx*dv[0]+vy*dv[1])/l;if(d>bd){bd=d;best=[nx,ny];}}
+    if(best){if(!S.tips.kbmove){S.tips.kbmove=1;EV.add("kb_move");}onTile("p",best[0],best[1]);}
+    return;}
+  if(k==="e"){const b=$("#amagob");if(b){e.preventDefault();b.click();}}
+  else if(k==="q"){const b=$("#ultib");if(b){e.preventDefault();b.click();}}
 });
 function loadSaveFresh(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}return loadSave();}
 function refreshScreen(){({home:showHome,heroes:showHeroes,road:showRoad,shop:showShop,pass:showPass})[UI.screen]?.();}

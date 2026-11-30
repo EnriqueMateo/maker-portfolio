@@ -22,9 +22,10 @@
     const w = innerWidth, h = innerHeight;
     if (w <= h * 0.75) { /* móvil en vertical: el juego ocupa toda la pantalla */
       f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "translate(-50%,-50%)"; f.style.boxShadow = "none";
-    } else {             /* ordenador o tableta apaisada: columna de móvil escalada */
-      const s = Math.min(h / H, w / W);
-      f.style.width = W + "px"; f.style.height = H + "px"; f.style.transform = "translate(-50%,-50%) scale(" + s + ")"; f.style.boxShadow = "";
+    } else {             /* ordenador o tableta apaisada: marco ancho con 720 px de alto virtual; los menús siguen en su columna
+                            y la partida usa todo el ancho (las dos islas una al lado de la otra) */
+      const VH = 720, s = h / VH, vw = Math.max(W, Math.round(w / s));
+      f.style.width = vw + "px"; f.style.height = VH + "px"; f.style.transform = "translate(-50%,-50%) scale(" + s + ")"; f.style.boxShadow = "none";
     }
   }
   addEventListener("resize", fit); fit();
