@@ -18,17 +18,22 @@
 <iframe id="f" title="AMAGO" allow="autoplay; fullscreen; clipboard-write; gamepad" src="/?portal=crazygames&cg=1"></iframe>
 <script>
   const f = document.getElementById("f"), W = 430, H = 860;
+  let lastW = 0, lastH = 0;
   function fit() {
     const w = innerWidth, h = innerHeight;
+    if (w < 40 || h < 40) return; /* el marco del portal aún no tiene tamaño: se reintenta enseguida */
+    lastW = w; lastH = h;
     if (w <= h * 0.75) { /* móvil en vertical: el juego ocupa toda la pantalla */
       f.style.width = w + "px"; f.style.height = h + "px"; f.style.transform = "translate(-50%,-50%)"; f.style.boxShadow = "none";
     } else {             /* ordenador o tableta apaisada: marco ancho con 720 px de alto virtual; los menús siguen en su columna
                             y la partida usa todo el ancho (las dos islas una al lado de la otra) */
-      const VH = 720, s = h / VH, vw = Math.max(W, Math.round(w / s));
+      const VH = 720, s = h / VH, vw = Math.min(VH * 3, Math.max(W, Math.round(w / s)));
       f.style.width = vw + "px"; f.style.height = VH + "px"; f.style.transform = "translate(-50%,-50%) scale(" + s + ")"; f.style.boxShadow = "none";
     }
   }
   addEventListener("resize", fit); fit();
+  /* algunos portales cambian el tamaño del marco sin avisar: se comprueba cada medio segundo */
+  setInterval(() => { if (innerWidth !== lastW || innerHeight !== lastH) fit(); }, 500);
   /* el juego (dentro del marco) espera esta promesa para usar el SDK */
   window.CG_READY = (async () => { try { await window.CrazyGames.SDK.init(); return window.CrazyGames.SDK; } catch (e) { console.warn("CrazyGames SDK", e); return null; } })();
   f.addEventListener("load", () => { try { f.contentWindow.focus(); } catch (e) {} });
