@@ -2852,9 +2852,27 @@ async function accLogout(){
   setAcc(null);CLOUD.ready=false;S=loadSaveFresh();S.tutDone=1;save();
   UI.modal=null;renderModal();EV.add("acc_logout");showHome();CLOUD.init();
 }
+/* contadores anónimos: solo «este paso ha pasado una vez más», sin identificador ni nada guardado en el dispositivo, así que
+   no necesitan permiso. Cada paso cuenta como mucho una vez por visita. Lo detallado (EV) sigue siendo con permiso */
+const CNT={done:new Set(),
+  dev(){try{return matchMedia("(pointer:fine)").matches?"pc":"mov";}catch(e){return "mov";}},
+  hit(s,x){if(!ONLINE_OK||typeof APIU==="undefined"||this.done.has(s))return;this.done.add(s);
+    const body=JSON.stringify(Object.assign({s,p:PORTAL||(window.AMAGO_APP?"app":"web"),dv:this.dev()},x||{}));
+    try{if(navigator.sendBeacon)navigator.sendBeacon(APIU+"cnt",new Blob([body],{type:"application/json"}));
+      else fetch(APIU+"cnt",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{});}catch(e){}},
+  ev(k,d){try{
+    if(k==="app_open")this.hit("open",{ms:d&&d.ms,nw:d&&!d.games?1:0});
+    else if(k==="tut"&&d&&d.s)this.hit("tut_"+d.s);
+    else if(k==="round_start"&&!(d&&d.tut))this.hit("round");
+    else if(k==="first_shot")this.hit("shot1");
+    else if(k==="match_end"&&d){const n=d.n>=5?5:d.n>=3?3:d.n;this.hit("match"+n);}
+    else if(k==="kb_move")this.hit("kb");}catch(e){}}};
+/* tiempo en el juego (para compararlo con el de CrazyGames): 1, 3 y 6 minutos con la pestaña visible */
+{let vis=0,last=Date.now();setInterval(()=>{const now=Date.now();if(!document.hidden)vis+=now-last;last=now;
+  if(vis>=60e3)CNT.hit("t1");if(vis>=180e3)CNT.hit("t3");if(vis>=360e3)CNT.hit("t6");},5000);}
 const EV={q:[],
   /* estadísticas con permiso: hasta que el jugador dice que sí se guardan aquí sin enviarse (si dice que no, se borran) */
-  add(k,d){if(S&&(S.noStats||S.statsOk===0))return;this.q.push(d?{k,t:Date.now(),d}:{k,t:Date.now()});if(this.q.length>200)this.q.splice(0,this.q.length-200);if(this.q.length>=30)this.flush();},
+  add(k,d){CNT.ev(k,d);if(S&&(S.noStats||S.statsOk===0))return;this.q.push(d?{k,t:Date.now(),d}:{k,t:Date.now()});if(this.q.length>200)this.q.splice(0,this.q.length-200);if(this.q.length>=30)this.flush();},
   flush(beacon){
     if(!ONLINE_OK||!CLOUD.tried||!this.q.length||!(S&&S.statsOk===1))return;
     let id=ACC&&ACC.id;if(!id){try{id=localStorage.getItem("amago-uid")||("a"+Math.random().toString(36).slice(2,12));localStorage.setItem("amago-uid",id);}catch(e){id="anon";}}

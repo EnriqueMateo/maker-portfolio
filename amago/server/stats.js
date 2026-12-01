@@ -76,6 +76,19 @@ async function statsPage(store) {
     dau.push([new Date(d * DAY).toISOString().slice(5, 10), uids.filter((u) => days[u].has(d)).length, uids.filter((u) => first[u] === d).length]);
   }
 
+  // embudo anónimo (contadores sin identificador), últimos 7 días, por portal
+  const rw = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
+  const cev = ev.filter((e) => !e.uid && e.k.startsWith("c_") && e.t >= now - 7 * DAY);
+  const steps = [["open", "Abre el juego"], ["tut_start", "Empieza el entrenamiento"], ["tut_move", "Se mueve (entrenamiento)"], ["tut_shoot", "Llega a disparar (entrenamiento)"], ["tut_escape", "Acierta su primer disparo"], ["tut_counter", "Contraataca"], ["tut_free2", "Aprende el amago"], ["tut_done", "Termina el entrenamiento"], ["round", "Empieza una partida de verdad"], ["shot1", "Primer disparo fuera del entrenamiento"], ["match1", "Termina 1 partida"], ["match2", "Termina 2 partidas"], ["match3", "Termina 3 partidas"], ["match5", "Termina 5 o más"], ["t1", "Sigue jugando al minuto"], ["t3", "Sigue a los 3 minutos"], ["t6", "Sigue a los 6 minutos"], ["kb", "Usa el teclado"]];
+  const portals = [...new Set(cev.map((e) => (e.d && e.d.p) || "otro"))].sort();
+  const cnt = (k, p) => cev.filter((e) => e.k === "c_" + k && (!p || (e.d && e.d.p === p))).length;
+  const loads = cev.filter((e) => e.k === "c_open" && e.d && typeof e.d.ms === "number").map((e) => e.d.ms).sort((a, b) => a - b);
+  const loadMed = loads.length ? (loads[loads.length >> 1] / 1000).toFixed(1) + " s" : "–";
+  const cdays = [];
+  for (let i = 6; i >= 0; i--) { const d = today - i; const de = cev.filter((e) => day(e.t) === d); const c = (k) => de.filter((e) => e.k === "c_" + k).length; cdays.push([new Date(d * DAY).toISOString().slice(5, 10), c("open"), c("tut_shoot"), c("round"), c("match1"), c("t3"), c("t6")]); }
+  const anon = `<h2>Embudo anónimo · últimos 7 días</h2><p class="n">Contadores sin identificador (cada paso cuenta una vez por visita). Carga mediana hasta poder jugar: ${loadMed}</p>
+<table>${rw(["Paso", "Todos", ...portals])}${steps.map(([k, n]) => rw([n, cnt(k), ...portals.map((p) => cnt(k, p))])).join("")}</table>
+<h2>Anónimo por día</h2><table>${rw(["Día", "Abren", "Disparan (entr.)", "Partida real", "1 partida", "3 min", "6 min"])}${cdays.map(rw).join("")}</table>`;
   const row = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMAGO · métricas</title>
 <style>body{margin:0;background:#0e1440;color:#eef2ff;font:15px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:20px 16px}
@@ -87,7 +100,8 @@ td:not(:first-child){text-align:right}.n{color:#b9c3f2;font-size:13px}</style></
 <div class="c"><small>Vuelven a la semana (D7)</small><b>${pct(d7, d7n)}</b><small>${d7}/${d7n} · objetivo ≥12 %</small></div>
 <div class="c"><small>Vuelven al mes (D30)</small><b>${pct(d30, d30n)}</b><small>${d30}/${d30n} · objetivo ≥4 %</small></div>
 <div class="c"><small>Duración mediana de ronda</small><b>${med}</b><small>${durs.length} rondas · objetivo 35-45 s</small></div></div>
-<h2>Embudo de la primera sesión</h2><table>${fnRows.map(([n, v]) => row([n, v, pct(v, fnRows[0][1])])).join("")}</table>
+${anon}
+<h2>Embudo de la primera sesión (con permiso)</h2><table>${fnRows.map(([n, v]) => row([n, v, pct(v, fnRows[0][1])])).join("")}</table>
 <h2>Partidas</h2><table>${row(["Partidas terminadas", matches.length])}${row(["Ganan su primera partida", pct(fw, firstWin.length)])}${row(["Abandonos a mitad", quits])}${row(["Amagos usados", decoys])}${Object.entries(modes).map(([k, v]) => row(["Modo " + k, v])).join("")}</table>
 <h2>Héroes (rondas)</h2><table>${row(["Héroe", "Rondas", "Ganadas"])}${Object.entries(H).sort((a, b) => b[1].n - a[1].n).map(([h, v]) => row([h, v.n, pct(v.w, v.n)])).join("")}</table>
 <h2>Jugadores por día</h2><table>${row(["Día", "Activos", "Nuevos"])}${dau.map(row).join("")}</table>

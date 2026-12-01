@@ -416,6 +416,16 @@ function makeApi(store, opts) {
           await store.del(u.id);
           return json(res, 200, { ok: true }), true;
         }
+        case "/api/cnt": {
+          // contadores anónimos: sin identificador; se guardan como eventos sin usuario (uid vacío)
+          if (limited(ip, "cnt", 90)) return json(res, 429, { error: "espera" }), true;
+          const st = typeof b.s === "string" ? b.s : "";
+          if (!/^(open|round|shot1|kb|t[136]|match[1235]|tut_[a-z0-9]{1,12})$/.test(st)) return json(res, 400, { error: "paso" }), true;
+          const d = { p: /^(crazygames|itch|gamedistribution|web|app|poki)$/.test(b.p) ? b.p : "otro", dv: b.dv === "pc" ? "pc" : "mov" };
+          if (st === "open") { const ms = Number(b.ms); if (Number.isFinite(ms) && ms >= 0 && ms < 3e5) d.ms = Math.round(ms); d.nw = b.nw ? 1 : 0; }
+          await store.addEvents([{ uid: "", k: "c_" + st, t: Date.now(), d }]);
+          return json(res, 200, { ok: 1 }), true;
+        }
         case "/api/ev": {
           if (limited(ip, "ev", 40)) return json(res, 429, { error: "espera" }), true;
           const uid = typeof b.id === "string" ? b.id.slice(0, 40) : "";
