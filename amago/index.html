@@ -6848,7 +6848,7 @@ document.addEventListener("click",e=>{
     case "tutnext":sfx("tap");
       /* en los portales web (CrazyGames…) la primera partida de verdad empieza al momento: entre el nombre, el menú y el cofre
          se iba mucha gente. El nombre automático vale (se cambia en Ajustes) y el cofre espera en Inicio */
-      if(PORTAL){EV.add("tut",{s:"autoplay"});G=null;S.mode="bot";save();startMatch();break;}
+      if(PORTAL){if(UI.autoGo)break;UI.autoGo=1;/* un doble toque empezaba la partida dos veces */EV.add("tut",{s:"autoplay"});G=null;S.mode="bot";save();startMatch();break;}
       UI.modal={k:"tutname"};renderModal();break;
     case "tutnamesave":{const v=($("#nameinp").value||"").replace(/[<>&"]/g,"").trim().slice(0,14);if(v){S.name=v;if(!S.gemOnce.name){S.gemOnce.name=1;addGems(5,false);}}save();UI.modal=null;renderModal();EV.add("tut",{s:"name"});G=null;showHome();TUT.home();break;}
     case "sescash":sfx("coin");sesPay(false);showHome();break;
@@ -6965,7 +6965,7 @@ document.addEventListener("click",e=>{
     case "chest":openBox();break;
     case "rok":sfx("tap");UI.modal=null;renderModal();refreshScreen();break;
     case "psel":sfx("sel");G.pickSel=el.dataset.id;showPick();break;
-    case "fight":sfx("go");if(G.online){G.picked=true;netSend({t:"pick",hero:G.pickSel});showPick();}else startRound();break;
+    case "fight":if(!G.online){if(G._go===G.round)break;G._go=G.round;}/* doble clic: la ronda empezaba dos veces */sfx("go");if(G.online){G.picked=true;netSend({t:"pick",hero:G.pickSel});showPick();}else startRound();break;
     case "netcreate":sfx("tap");netStart("create");break;
     case "netjoin":{const c=($("#codeinp").value||"").toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4){UI.modal.err="El código tiene 4 letras.";renderModal();break;}sfx("tap");netStart("join",c);break;}
     case "netcancel":netClose();UI.modal={k:"friends",st:"menu"};renderModal();break;
