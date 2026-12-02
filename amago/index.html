@@ -1121,6 +1121,8 @@ body.h3d .hstage{touch-action:none;cursor:grab}
 .rwd{position:relative;margin-top:3vh;width:min(62vw,240px);padding:14px 10px 12px;border-radius:20px;border:3px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 5px 0 var(--ink),0 18px 30px -8px rgba(0,0,0,.6)}
 .rwd.coins{background:radial-gradient(80% 60% at 50% 35%,#fff3b0,#ffc21a 55%,#c27800)}
 .rwd.pp{background:radial-gradient(80% 60% at 50% 35%,#f1d6ff,#b566ff 55%,#5c1fb0)}
+.rwd.heart{background:radial-gradient(80% 60% at 50% 35%,#ffd6de,#ff5a7a 55%,#b0123a)}
+.rwd.ustar{background:radial-gradient(80% 60% at 50% 35%,#fff6c4,#3fa3ff 55%,#1546b0)}
 .rwd.gems{background:radial-gradient(80% 60% at 50% 35%,#d8ffe8,#2ee87a 55%,#127a45)}
 .rwd.hero{background:radial-gradient(80% 60% at 50% 35%,#fff,var(--rc) 50%,var(--rd))}
 .rwd .im{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 8px 4px rgba(0,0,0,.35));animation:rwob 2.4s ease-in-out infinite}
@@ -1578,6 +1580,7 @@ body.gazing::after{content:"";position:fixed;inset:0;pointer-events:none;z-index
 .ultib{position:absolute;left:10px;bottom:calc(100% + 10px);width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 45%,#f08a00);box-shadow:0 5px 0 var(--ink),0 0 0 0 #ffe06600,inset 0 -6px 0 #0002,inset 0 3px 0 #fff8;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;color:#fff;z-index:6;-webkit-tap-highlight-color:transparent}
 @media (min-aspect-ratio:5/4) and (min-width:700px){.g3 .ultib{left:-92px;bottom:8px}}
 .endchest .ehero{width:64px;height:64px;flex:none;display:block}.endchest .ehero>*{width:100%;height:100%;object-fit:contain}
+.pce{font-size:64px;line-height:1;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}.boxsum2 .pce{font-size:40px}.pcehint{display:block;margin-top:6px;color:#fff;opacity:.85;font-size:14px;font-weight:800;text-align:center}.pcerow{margin:6px 0 0;text-align:center;font-size:14px;opacity:.9}
 .ultib .uic{font-size:32px;line-height:1;margin-top:-8px;filter:drop-shadow(0 2px 0 #0005)}
 .ultib .ulb{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.5px}
 .ultib .unm{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;font-weight:900;color:#ffe066;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -2415,7 +2418,11 @@ const ROAD=[{t:10,r:"coins",n:50},{t:20,r:"hero",id:"ojo"},{t:30,r:"chest",tier:
 for(let t=1100;t<=5000;t+=100)ROAD.push(t%500===0?{t,r:"chest",tier:3}:{t,r:"chest",tier:2});
 const KEYS_PER_CHEST=3,BOX_MAX=6,PRICE=[150,300,600,1000],GEM_HERO=[30,60,110,180];
 /* coste de subir a cada nivel (índice = nivel al que se sube): barato al principio, lento al final */
-const UPG=[null,null,{pp:25,c:40},{pp:55,c:90},{pp:100,c:170},{pp:180,c:300},{pp:310,c:520},{pp:510,c:850},{pp:890,c:1480},{pp:1530,c:2550},{pp:2600,c:4300}];
+const UPG=[null,null,{pp:25,c:40},{pp:55,c:90},{pp:100,c:170,h:3},{pp:180,c:300,u:3},{pp:310,c:520},{pp:510,c:850},{pp:890,c:1480,h:6},{pp:1530,c:2550},{pp:2600,c:4300}];
+/* piezas de mejora (dic 2026): ❤️ corazones para los niveles que dan +1 vida (4 y 8) y ⭐ estrellas para el que desbloquea la ULTI (5).
+   Salen en cada cofre; así abrir un cofre tiene un objetivo claro («me falta 1 corazón para Brasa»). No cambian la fuerza: es la misma subida de nivel */
+const PIECE={heart:{e:"❤️",n:"Corazones",one:"Corazón"},ustar:{e:"⭐",n:"Estrellas de ULTI",one:"Estrella de ULTI"}};
+const CHEST_PIECES={1:1,2:2,3:4};
 /* nivel máximo que cuenta en partida según la arena: pagar adelanta, pero no compra victorias */
 const LV_CAP=[5,6,8,9,10];/* nivel máximo que cuenta según la arena (en la primera ya llega al 5: la ULTI) */
 const CHESTS={1:{n:"Cofre",coins:[20,30],pp:[15,25],hero:.06,taps:1},2:{n:"Cofre grande",coins:[70,90],pp:[50,70],hero:.15,taps:2},3:{n:"Megacofre",coins:[220,280],pp:[160,200],hero:.35,taps:3}};
@@ -2695,7 +2702,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ================= guardado ================= */
 const SAVE_KEY="amago-v3";
-const DEF={camp:{},riv:{},hs:{},dly:null,dlyPrev:null,dlyDays:0,tutDone:0,news:{},tro:0,unl:STARTERS.slice(),chests:0,box:[],tips:{},snd:1,games:0,wins:0,name:"",fav:"flecha",mode:"bot",diff:"auto",coins:0,pp:0,lv:{},keys:0,claimed:[],xp:0,hw:{},pass:{season:-1,tk:0,got:[],gotP:[],prem:false,plus:false,nextPrem:false,vault:0,vgot:0},mis:{day:-1,list:[],rr:0},gift:-1,
+const DEF={hearts:0,ustars:0,camp:{},riv:{},hs:{},dly:null,dlyPrev:null,dlyDays:0,tutDone:0,news:{},tro:0,unl:STARTERS.slice(),chests:0,box:[],tips:{},snd:1,games:0,wins:0,name:"",fav:"flecha",mode:"bot",diff:"auto",coins:0,pp:0,lv:{},keys:0,claimed:[],xp:0,hw:{},pass:{season:-1,tk:0,got:[],gotP:[],prem:false,plus:false,nextPrem:false,vault:0,vgot:0},mis:{day:-1,list:[],rr:0},gift:-1,
   gemsFree:0,gemsPaid:0,own:{skin:[],frame:[]},equip:{skin:{},frame:""},purch:{starter:false,tx:{},pending:[],month:{m:"",cents:0},log:[],bundleWk:-1},gemDeals:{day:-1,got:{}},
   wk:{wk:-1,list:[]},cal:{day:-1,i:0,cyc:0},fw:-1,wc:{day:-1,n:0},ws:0,ls:0,troMax:0,mgot:{},seen:-1,back:0,pity:0,age:{band:""},offerSeen:{day:-1,keys:{}},gemOnce:{},offers:{day:-1,got:[]},lastLoss:false,vib:1,welcome:0};
 /* restos del modo demostración (quitado: Apple no permite códigos que desbloqueen contenido) */
@@ -2714,6 +2721,7 @@ function loadSave(){
   s.troMax=Math.max(s.troMax||0,s.tro);
   if(s.games>0)s.tutDone=1;/* quien ya ha jugado no repite el entrenamiento */
   /* dic 2026: Ojo pasa de los 40 a los 20 trofeos (un primer héroe que se gana en la primera sesión). Quien ya cobró el premio de 20 (Poder) se lleva a Ojo igualmente: nadie pierde nada */
+  if(!s.pieceMig){s.pieceMig=1;s.hearts=(s.hearts||0)+3;s.ustars=(s.ustars||0)+3;}/* piezas nuevas: todos empiezan con 3 y 3 para que nadie se quede parado */
   if(!s.ojoMig){s.ojoMig=1;if(s.claimed.includes(20)&&!s.unl.includes("ojo"))s.unl.push("ojo");}
   /* nov 2026: el modo por defecto pasa a Batalla (dificultad que se adapta); la habilidad de partida sale de la dificultad que usaba */
   if(!s.skMig){s.skMig=1;if(s.sk==null)s.sk={facil:.15,normal:.5,dificil:.85}[s.diff]??.12;if(s.mode==="bot"&&s.diff!=="dificil")s.diff="auto";}
@@ -4780,7 +4788,7 @@ const lvOf=id=>Math.max(1,Math.min(LV_MAX,S.lv[id]||1));
 const arenaIdx=()=>Math.max(0,ARENAS.indexOf(arenaOf(S.troMax||S.tro).a));
 const effLv=id=>Math.min(lvOf(id),LV_CAP[arenaIdx()]);
 const upCost=id=>lvOf(id)>=LV_MAX?null:UPG[lvOf(id)+1];
-const canUp=id=>{const c=upCost(id);return !!c&&S.unl.includes(id)&&S.pp>=c.pp&&S.coins>=c.c;};
+const canUp=id=>{const c=upCost(id);return !!c&&S.unl.includes(id)&&S.pp>=c.pp&&S.coins>=c.c&&(S.hearts||0)>=(c.h||0)&&(S.ustars||0)>=(c.u||0);};
 const anyUp=()=>S.unl.some(canUp);
 const gems=()=>S.gemsFree+S.gemsPaid;
 function addGems(n,paid){if(paid)S.gemsPaid+=n;else S.gemsFree+=n;}
@@ -4880,7 +4888,7 @@ function rewardItems(r){
 }
 function applyItems(items){
   for(const it of items){
-    if(it.k==="coins")S.coins+=it.n;else if(it.k==="pp")S.pp+=it.n;else if(it.k==="gems")addGems(it.n,false);else if(it.k==="tk")S.pass.tk+=it.n;
+    if(it.k==="coins")S.coins+=it.n;else if(it.k==="pp")S.pp+=it.n;else if(it.k==="heart")S.hearts=(S.hearts||0)+it.n;else if(it.k==="ustar")S.ustars=(S.ustars||0)+it.n;else if(it.k==="gems")addGems(it.n,false);else if(it.k==="tk")S.pass.tk+=it.n;
     else if(it.k==="hero"&&!S.unl.includes(it.id))S.unl.push(it.id);
     else if(it.k==="skin"&&!S.own.skin.includes(it.id)){S.own.skin.push(it.id);S.equip.skin[SKINS[it.id].hero]=it.id;}
     else if(it.k==="frame"&&!S.own.frame.includes(it.id)){S.own.frame.push(it.id);S.equip.frame=it.id;}
@@ -4894,6 +4902,7 @@ function giveReward(r,from){
 }
 function rollChest(tier){
   const C=CHESTS[tier],rr=([a,b])=>a+rnd(b-a+1),it=[{k:"coins",n:rr(C.coins)},{k:"pp",n:rr(C.pp)}];
+  {let h=0,u=0;for(let i=0;i<(CHEST_PIECES[tier]||1);i++)Math.random()<.6?h++:u++;if(h)it.push({k:"heart",n:h});if(u)it.push({k:"ustar",n:u});}
   const locked=IDS.filter(id=>!S.unl.includes(id));
   let hero=locked.length&&Math.random()<C.hero;
   if(locked.length&&!hero){S.pity=(S.pity||0)+PITY_PTS[tier];if(S.pity>=PITY_MAX)hero=true;}
@@ -4908,6 +4917,7 @@ function rollChest(tier){
 function shopChest(t){
   let seed=today()*31+t*7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
   const C=CHESTS[t],rr=([a,b])=>a+Math.floor(r()*(b-a+1)),it=[{k:"coins",n:rr(C.coins)},{k:"pp",n:rr(C.pp)}];
+  {const np=CHEST_PIECES[t]||1,h=Math.ceil(np*.6);it.push({k:"heart",n:h});if(np-h>0)it.push({k:"ustar",n:np-h});}
   const lk=IDS.filter(i=>!S.unl.includes(i));if(lk.length&&r()<C.hero)it.push({k:"hero",id:lk[Math.floor(r()*lk.length)]});
   return it;
 }
@@ -5150,7 +5160,7 @@ function heroPage(id){
   const H=HEROES[id],lock=!S.unl.includes(id),RR=RAR[H.rar],lv=lvOf(id),c=upCost(id),b=lvBonus(lv),nb=c?lvBonus(lv+1):null,road=ROAD.find(r=>r.id===id),cap=LV_CAP[arenaIdx()],ms=mastery(id);
   const rc=["#7FA8D9","#41D97A","#B566FF","#FFC21A"][H.rar],rd=["#3E5C97","#167A45","#5C1FB0","#C46A00"][H.rar];
   const skins=Object.entries(SKINS).filter(([k,v])=>v.hero===id);
-  const short=c?{pp:Math.max(0,c.pp-S.pp),c:Math.max(0,c.c-S.coins)}:null;
+  const short=c?{pp:Math.max(0,c.pp-S.pp),c:Math.max(0,c.c-S.coins),h:Math.max(0,(c.h||0)-(S.hearts||0)),u:Math.max(0,(c.u||0)-(S.ustars||0))}:null;
   return `<div class="page" style="background:radial-gradient(80% 50% at 50% 22%,${rc},${rd} 60%,#0E1450)"><div class="in">
     <button class="back pnl" data-a="close" aria-label="Volver">‹</button>
     <div class="hero-stage"><span class="godrays"></span><span class="floorglow"></span><span class="isle"></span>${heroArt(id)}</div>
@@ -5170,14 +5180,15 @@ function heroPage(id){
       <button class="skin pnl ${!skinOf(id)?"on":""}" data-a="equipskin" data-id="${id}" data-s=""><span class="im">${heroArt(id,null)}</span><b>Clásico</b></button>
       ${skins.map(([k,v])=>{const own=S.own.skin.includes(k);return `<button class="skin pnl ${S.equip.skin[id]===k&&own?"on":""}" data-a="${own?"equipskin":"buyskin"}" data-id="${id}" data-s="${k}"><span class="im">${heroArt(id,k)}</span><b>${v.n}</b>${v.fx?`<small class="fxn">${TT(v.fx.n)}</small>`:""}${own?"":`<small>${ico("gem","s")}${v.gems}${v.prem?` · ${TT("exclusivo")}`:""}</small>`}</button>`;}).join("")}</div>`:""}
     ${lock?`<p class="sub">Se consigue en cofres, en la tienda${road?` o en el camino de trofeos (${ico("trophy","s")} ${road.t})`:""}.</p>`
-      :c?`<button class="gbtn green xl shine" data-a="upgrade" data-id="${id}" ${canUp(id)?"":"disabled"}>MEJORAR<small class="row"><span class="${short.pp?"short":""}">${ico("power")}${c.pp}</span><span class="${short.c?"short":""}">${ico("coin")}${c.c}</span></small></button>
-        ${!canUp(id)?`<p class="sub">Te faltan ${short.pp?`<b>${short.pp}</b> de Poder`:""}${short.pp&&short.c?" y ":""}${short.c?`<b>${short.c}</b> monedas`:""}. Se consiguen jugando, en cofres y en el pase.</p>`:""}`:`<p class="sub">Nivel máximo.</p>`}
+      :c?`<button class="gbtn green xl shine" data-a="upgrade" data-id="${id}" ${canUp(id)?"":"disabled"}>MEJORAR<small class="row"><span class="${short.pp?"short":""}">${ico("power")}${c.pp}</span><span class="${short.c?"short":""}">${ico("coin")}${c.c}</span>${c.h?`<span class="${short.h?"short":""}">❤️${c.h}</span>`:""}${c.u?`<span class="${short.u?"short":""}">⭐${c.u}</span>`:""}</small></button>
+        <p class="pcerow">❤️ ${S.hearts||0} ${TT("corazones")} · ⭐ ${S.ustars||0} ${TT("estrellas")}${c.h?` · ${TT("este nivel da +1 vida")}`:c.u?` · ${TT("este nivel desbloquea la ULTI")}`:""}</p>
+        ${!canUp(id)?`<p class="sub">Te faltan ${[short.pp?`<b>${short.pp}</b> de Poder`:"",short.c?`<b>${short.c}</b> monedas`:"",short.h?`<b>${short.h}</b> ❤️`:"",short.u?`<b>${short.u}</b> ⭐`:""].filter(Boolean).join(" y ")}. Se consiguen jugando, en cofres y en el pase.</p>`:""}`:`<p class="sub">Nivel máximo.</p>`}
     ${!lock&&S.fav!==id?`<button class="gbtn blue" data-a="fav" data-id="${id}">PONER EN PORTADA</button>`:""}
   </div></div>`;
 }
 function upgrade(id){
   if(!canUp(id))return;const c=upCost(id),from=$(".page [data-a=upgrade]");
-  S.pp-=c.pp;S.coins-=c.c;S.lv[id]=lvOf(id)+1;save();sfx("buy");
+  S.pp-=c.pp;S.coins-=c.c;S.hearts=(S.hearts||0)-(c.h||0);S.ustars=(S.ustars||0)-(c.u||0);S.lv[id]=lvOf(id)+1;save();sfx("buy");
   if(from){flyRes("pp",-c.pp,from);flyRes("coins",-c.c,from);}
   setTimeout(()=>{UI.modal={k:"lvup",id};renderModal();sfx("levelup");screenFlash("#c07bff",400,.6);setTimeout(()=>confetti(),900);},420);
 }
@@ -5386,6 +5397,14 @@ function openBox(tier){
   setTimeout(()=>{if(UI.modal&&UI.modal.k==="box"&&UI.modal.phase==="drop"){UI.modal.phase="ready";sfx("land");hap(25);const b=$(".boxov");if(b)shake(b);
     const im=$(".boxov .chimg");if(im){const r=im.getBoundingClientRect();burst(r.left+r.width/2,r.bottom-10,["#c9b38a","#fff","#a08a6a"],14,3,.04);}const hn=$(".boxov .hint");if(hn)hn.style.opacity=1;}},430);
 }
+/* abrir todos los cofres de una vez: un solo cofre que se abre y enseña lo de todos sumado (antes, 5 cofres = 5 aperturas seguidas) */
+function openAll(){
+  if(S.box.length<2)return openBox();
+  const tiers=S.box.slice().sort((a,b)=>b-a),sum={},heroes=[];
+  for(const t of tiers)for(const it of rollChest(t)){if(it.k==="hero"){if(!S.unl.includes(it.id)){S.unl.push(it.id);heroes.push(it);}}else sum[it.k]=(sum[it.k]||0)+it.n;}
+  S.box=[];const items=["coins","pp","heart","ustar"].filter(k=>sum[k]).map(k=>({k,n:sum[k]})).concat(heroes);
+  applyItems(items);EV.add("chest_all",{n:tiers.length});openItems(items,tiers[0]);
+}
 function openItems(items,tier=0,boxesAfter=0){if(!items.length)return;UI.modal={k:"box",tier,items,phase:"items",step:0,direct:true,boxesAfter};renderModal();revealStep();}
 const RARC=["#8fb4e0","#41e08a","#c07bff","#ffcc1f"];
 function boxGlow(M){return M.best?RARC[M.best-1]:"#ffcc1f";}
@@ -5458,7 +5477,7 @@ function boxHTML(M){
       <span class="pips">${Array.from({length:need},(_,i)=>`<i class="${i<M.taps?"on":""}"></i>`).join("")}</span><span class="hint out" style="opacity:0">Toca para abrir</span></div><span class="flash"></span></div>`;
   }
   if(M.phase==="sum"){
-    const sum=M.items.map(it=>`<div class="pnl" data-k="${it.k}" data-n="${it.n||0}">${it.k==="hero"?heroArt(it.id):it.k==="skin"?heroArt(SKINS[it.id].hero,it.id):`<img src="${UIA}${({coins:"coin",pp:"power",gems:"gem",tk:"star",frame:"crown"})[it.k]}.webp" alt="">`}<b class="out">${it.k==="hero"?HEROES[it.id].n:it.k==="skin"?"Aspecto":it.k==="frame"?"Marco":"+"+it.n}</b><small>${({coins:"Monedas",pp:"Poder",gems:"Gemas",tk:"Fichas",hero:"¡Nuevo héroe!",skin:SKINS[it.id]?SKINS[it.id].n:"",frame:FRAMES[it.id]?FRAMES[it.id].n:""})[it.k]}</small></div>`).join("");
+    const sum=M.items.map(it=>`<div class="pnl" data-k="${it.k}" data-n="${it.n||0}">${it.k==="hero"?heroArt(it.id):it.k==="skin"?heroArt(SKINS[it.id].hero,it.id):PIECE[it.k]?`<span class="pce">${PIECE[it.k].e}</span>`:`<img src="${UIA}${({coins:"coin",pp:"power",gems:"gem",tk:"star",frame:"crown"})[it.k]}.webp" alt="">`}<b class="out">${it.k==="hero"?HEROES[it.id].n:it.k==="skin"?"Aspecto":it.k==="frame"?"Marco":"+"+it.n}</b><small>${({coins:"Monedas",pp:"Poder",gems:"Gemas",tk:"Fichas",heart:TT("Corazones"),ustar:TT("Estrellas"),hero:"¡Nuevo héroe!",skin:SKINS[it.id]?SKINS[it.id].n:"",frame:FRAMES[it.id]?FRAMES[it.id].n:""})[it.k]}</small></div>`).join("");
     return `<div class="boxov sum" data-a="boxtap"><span class="godrays"></span><span class="ribn gold bt">¡Has conseguido!</span><div class="boxsum2 stagger">${sum}</div>
       <button class="gbtn" data-a="boxtap" style="position:relative;margin-top:20px">CONTINUAR</button>${M.boxesAfter?`<p class="sub" style="position:relative;margin-top:8px">+${M.boxesAfter} cofre${M.boxesAfter>1?"s":""} para abrir</p>`:""}</div>`;
   }
@@ -5467,6 +5486,7 @@ function boxHTML(M){
   if(it.k==="hero"){const H=HEROES[it.id],R=RAR[H.rar];
     body=`<div class="herorev" style="--g:${RARC[H.rar]}"><span class="beam"></span><span class="rar t-h2 out" style="visibility:hidden;color:${R.c}">${R.n.toUpperCase()} · ¡NUEVO HÉROE!</span>${heroArt(it.id,null,"h3 hi sil")}<span class="t-h1 out">${H.n}</span></div>`;}
   else if(it.k==="skin"||it.k==="frame"){body=`<div class="rwd fly hero" style="--rc:#d29bff;--rd:#5c1fb0">${it.k==="skin"?heroArt(SKINS[it.id].hero,it.id,"h3 im"):`<img class="im" src="${UIA}crown.webp" alt="">`}<span class="lab out">${it.k==="skin"?"¡Aspecto nuevo!":"¡Marco nuevo!"}</span><span class="t-h2 out">${it.k==="skin"?SKINS[it.id].n:FRAMES[it.id].n}</span></div>`;}
+  else if(PIECE[it.k]){const P=PIECE[it.k];body=`<div class="rwd fly ${it.k}"><span class="im pce">${P.e}</span><span class="amt out">+0</span><span class="lab out">${TT(P.n)}</span><small class="pcehint">${TT(it.k==="heart"?"Para mejorar a tus héroes: +1 vida":"Para desbloquear la ULTI de tus héroes")}</small></div>`;}
   else{const ic={coins:"coin",pp:"power",gems:"gem",tk:"star"}[it.k],lb={coins:"Monedas",pp:"Puntos de Poder",gems:"Gemas",tk:"Fichas del pase"}[it.k];
     const C=CHESTS[M.tier],big=C&&((it.k==="coins"&&it.n>=C.coins[0]+.8*(C.coins[1]-C.coins[0]))||(it.k==="pp"&&it.n>=C.pp[0]+.8*(C.pp[1]-C.pp[0])));
     body=`<div class="rwd fly ${it.k}">${big?`<span class="bigloot out">¡GRAN BOTÍN!</span>`:""}<img class="im" src="${UIA}${ic}.webp" alt=""><span class="amt out">+0</span><span class="lab out">${lb}</span></div>`;}
@@ -6921,7 +6941,7 @@ document.addEventListener("click",e=>{
     case "campw":{const w=+el.dataset.w;if(!campWorldOpen(w)){sfx("nope");shake(el);break;}sfx("tap");showCamp(w);break;}
     case "camplv":{const w=+el.dataset.w,l=+el.dataset.l;if(!campOpen(w,l)){sfx("nope");shake(el);break;}sfx("tap");UI.modal={k:"camplv",w,l};renderModal();break;}
     case "campgo":sfx("go");actx();UI.modal=null;renderModal();campStart(+el.dataset.w,+el.dataset.l);break;
-    case "openbox":EV.add("chest_open",{n:S.box.length});openBox();break;
+    case "openbox":EV.add("chest_open",{n:S.box.length});if(S.box.length>=2)openAll();else openBox();break;
     case "boxtap":boxTap();break;
     case "buy":buy(el.dataset.id);break;
     case "settings":sfx("tap");UI.modal={k:"settings"};renderModal();break;
