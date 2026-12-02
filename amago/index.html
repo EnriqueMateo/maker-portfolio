@@ -7074,7 +7074,11 @@ function bootGame(){
   else if(!S.tutDone&&!S.games){/* en CrazyGames los nuevos entran directos a la partida guiada (ellos miden el tiempo hasta jugar) */if(CG.on){showHome();Promise.race([CG.readyP,sleep(2500)]).then(()=>{if(!CG.handled&&!R&&!UI.modal)TUT.match();});}else TUT.welcome();}
   else showHome();
 }
-if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{const all=Promise.all([GFX.loadSprites(Object.values(S.equip.skin||{})),GFX.loadH3D([S.fav],Object.values(S.equip.skin||{})),GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k),arenaOf(S.tro).a.k!=="pradera"?GFX.loadPr3d():0]);let booted=false,late=false;
+/* jugador nuevo: va directo al entrenamiento (Flecha contra Brasa, en 3D), así que los modelos de la portada (2 MB) y los de KayKit
+   no hacen falta para empezar: se bajan justo después. En móvil con 4G son segundos menos de pantalla de carga */
+const NEWP=!S.tutDone&&!S.games&&!INVITE;
+if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{const all=Promise.all([GFX.loadSprites(Object.values(S.equip.skin||{})),GFX.loadH3D([S.fav],Object.values(S.equip.skin||{})),NEWP?0:GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW&&!NEWP?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k),arenaOf(S.tro).a.k!=="pradera"?GFX.loadPr3d():0]);let booted=false,late=false;
+  if(NEWP)all.then(()=>setTimeout(()=>{try{GFX.loadKK();if(SHOW)SHOW.preload(S.fav);}catch(e){}},1500));
   /* los decorados 3D de las arenas de lava y oro (8 MB) no hacen falta en la Pradera: se bajan después, sin frenar la primera partida */
   if(arenaOf(S.tro).a.k==="pradera")all.then(()=>setTimeout(()=>GFX.loadPr3d(),8000));
   Promise.race([all,new Promise(r=>setTimeout(()=>{late=true;r();},15000))]).then(()=>{booted=true;bootGame();});
