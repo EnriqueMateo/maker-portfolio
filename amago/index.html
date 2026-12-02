@@ -2209,7 +2209,9 @@ function tick(R,dt,hk){
   if(!R||R.paused||R.over)return;
   dt=Math.max(0,dt||0);/* el reloj del sistema puede ir hacia atrás */
   R.now+=dt;
-  if(R.tutFreeze&&R.now>SUDDEN_T-8)R.now=SUDDEN_T-8;/* entrenamiento: el reloj no llega a la muerte súbita mientras el entrenador explica */
+  /* entrenamiento: el reloj de la ronda no llega a la muerte súbita mientras el entrenador explica. Antes se paraba R.now entero
+     y los disparos en vuelo no llegaban nunca (quien tardaba más de ~37 s se quedaba atascado); ahora solo se retrasa el reloj visible */
+  if(R.tutFreeze&&R.now-(R.toff||0)>SUDDEN_T-8)R.toff=R.now-(SUDDEN_T-8);
   for(const s of SIDES){const h=R.heroes[s],rate=ELX_RATE*(h.turboUntil>R.now?2:1)*(R.sudden?1.5:1)*(1+lvBonus(h.lv).elx)*(R.mod.elx||1);R.elx[s]=Math.min(ELX_MAX,R.elx[s]+rate*dt);}
   for(const s of SIDES){const h=R.heroes[s],Hb=HEROES[h.type];if(!Hb.boss)continue;
     if(!h.rage&&h.hp>0&&h.hp<=h.max/2){h.rage=true;call(hk,"enrage",s);}
@@ -2246,11 +2248,11 @@ function tick(R,dt,hk){
   for(const s of SIDES){const h=R.heroes[s];const rg=HEROES[h.type].regen;if(rg&&h.hp>0&&h.hp<h.max&&R.now-(h.lastHit||0)>=rg&&R.now>=(h.regenAt||0)){h.hp++;h.regenAt=R.now+rg;call(hk,"regen",s);}}
   if(R.now>=R.nextBoost){if(R.boosts.length<2)spawnBoost(R,hk);R.nextBoost=R.now+5+Math.random()*3;}
   for(const s of SIDES)R.marks[s]=R.marks[s].filter(m=>m.until>R.now);
-  if(!R.sudden&&R.now>=SUDDEN_T){R.sudden=true;call(hk,"sudden");}
+  if(!R.sudden&&R.now-(R.toff||0)>=SUDDEN_T){R.sudden=true;call(hk,"sudden");}
   if(R.sudden&&R.now>=R.nextPing){R.nextPing=R.now+5;for(const s of SIDES){const h=R.heroes[s];if(HEROES[h.type].burrow)continue;mark(R,s,{t:"ping",x:h.x,y:h.y,type:h.type,until:R.now+1.2});}call(hk,"ping");}
   if(R.bot)botUpdate(R,dt,hk);
   const pd=R.heroes.p.hp<=0,bd=R.heroes.b.hp<=0;
-  if(pd||bd||R.now>=ROUND_T){R.over=true;call(hk,"roundOver",pd&&bd?null:bd?"p":pd?"b":timeWinner(R));}
+  if(pd||bd||R.now-(R.toff||0)>=ROUND_T){R.over=true;call(hk,"roundOver",pd&&bd?null:bd?"p":pd?"b":timeWinner(R));}
 }
 
 /* ---- bot: mapa de probabilidad en tiempo real (juega como "b") ---- */
@@ -6681,7 +6683,7 @@ function renderLive(){
   const HC=hudCache;
   for(const [id,h,v] of [["hp-p",hp,me.hp],["hp-b",hb,foe.hp]]){const el=$("#"+id);if(!el)continue;if(HC[id]!==h||el.dataset.k!==String(R.id||"")){const prev=HC[id+"v"];el.innerHTML=h;el.dataset.k=String(R.id||"");
       if(prev!=null&&v<prev){const lost=el.querySelectorAll("i.hp")[v];if(lost)lost.classList.add("lost");}HC[id]=h;HC[id+"v"]=v;}}
-  const left=Math.max(0,ROUND_T-now),ck=$("#clock");
+  const left=Math.max(0,ROUND_T-(now-(R.toff||0))),ck=$("#clock");
   const ckTxt=R.sudden?Math.ceil(left)+"s":Math.floor(left/60)+":"+String(Math.floor(left%60)).padStart(2,"0");
   if(HC.ck!==ckTxt+R.sudden){HC.ck=ckTxt+R.sudden;if(R.sudden)ck.innerHTML=`<x-ic class="icw">${ICO.svg("bolt")}</x-ic> ${ckTxt}`;else ck.textContent=ckTxt;}ck.classList.toggle("sd",R.sudden);
   const e=R.elx.p;$("#elxn").textContent=Math.floor(e);
