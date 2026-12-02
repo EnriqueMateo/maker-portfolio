@@ -1577,6 +1577,7 @@ body.gazing::after{content:"";position:fixed;inset:0;pointer-events:none;z-index
 /* ULTI: botón redondo dorado sobre la barra de energía (se carga en 15 s, una vez por ronda) */
 .ultib{position:absolute;left:10px;bottom:calc(100% + 10px);width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 45%,#f08a00);box-shadow:0 5px 0 var(--ink),0 0 0 0 #ffe06600,inset 0 -6px 0 #0002,inset 0 3px 0 #fff8;cursor:pointer;display:grid;place-items:center;padding:0;font:inherit;color:#fff;z-index:6;-webkit-tap-highlight-color:transparent}
 @media (min-aspect-ratio:5/4) and (min-width:700px){.g3 .ultib{left:-92px;bottom:8px}}
+.endchest .ehero{width:64px;height:64px;flex:none;display:block}.endchest .ehero>*{width:100%;height:100%;object-fit:contain}
 .ultib .uic{font-size:32px;line-height:1;margin-top:-8px;filter:drop-shadow(0 2px 0 #0005)}
 .ultib .ulb{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:13px;font-weight:900;letter-spacing:.5px}
 .ultib .unm{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;font-size:14px;font-weight:900;color:#ffe066;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -2407,7 +2408,7 @@ const HOW=[
    De pago (opcional): gemas, Pase Premium/Plus, saltos de escalón, pack de inicio y aceleradores de contenido fijo.
    Regla: nada aleatorio se vende; los cofres aleatorios solo se ganan jugando y muestran sus probabilidades. */
 /* camino de trofeos (r: coins, pp, chest(tier), hero, arena); más allá de 1000 sigue sin fin */
-const ROAD=[{t:10,r:"coins",n:50},{t:20,r:"pp",n:40},{t:30,r:"chest",tier:1},{t:40,r:"hero",id:"ojo"},{t:55,r:"pp",n:60},{t:70,r:"chest",tier:2},{t:85,r:"coins",n:100},
+const ROAD=[{t:10,r:"coins",n:50},{t:20,r:"hero",id:"ojo"},{t:30,r:"chest",tier:1},{t:40,r:"pp",n:40},{t:55,r:"pp",n:60},{t:70,r:"chest",tier:2},{t:85,r:"coins",n:100},
   {t:100,r:"arena",k:"bosque"},{t:110,r:"hero",id:"truco"},{t:130,r:"pp",n:100},{t:150,r:"chest",tier:2},{t:160,r:"hero",id:"mina"},{t:175,r:"coins",n:180},{t:200,r:"chest",tier:3},{t:220,r:"hero",id:"rayo"},
   {t:250,r:"arena",k:"volcan"},{t:275,r:"pp",n:160},{t:300,r:"chest",tier:2},{t:320,r:"hero",id:"mira"},{t:340,r:"coins",n:280},{t:370,r:"pp",n:240},{t:400,r:"hero",id:"bum"},{t:450,r:"chest",tier:3},
   {t:500,r:"arena",k:"trono"},{t:550,r:"pp",n:320},{t:600,r:"chest",tier:2},{t:680,r:"coins",n:500},{t:760,r:"chest",tier:3},{t:850,r:"pp",n:480},{t:900,r:"arena",k:"olimpo"},{t:1000,r:"chest",tier:3}];
@@ -2712,6 +2713,8 @@ function loadSave(){
   for(const k of ["pass","purch","own","equip","mis"])s[k]=Object.assign(clone(DEF[k]),s[k]||{});
   s.troMax=Math.max(s.troMax||0,s.tro);
   if(s.games>0)s.tutDone=1;/* quien ya ha jugado no repite el entrenamiento */
+  /* dic 2026: Ojo pasa de los 40 a los 20 trofeos (un primer héroe que se gana en la primera sesión). Quien ya cobró el premio de 20 (Poder) se lleva a Ojo igualmente: nadie pierde nada */
+  if(!s.ojoMig){s.ojoMig=1;if(s.claimed.includes(20)&&!s.unl.includes("ojo"))s.unl.push("ojo");}
   /* nov 2026: el modo por defecto pasa a Batalla (dificultad que se adapta); la habilidad de partida sale de la dificultad que usaba */
   if(!s.skMig){s.skMig=1;if(s.sk==null)s.sk={facil:.15,normal:.5,dificil:.85}[s.diff]??.12;if(s.mode==="bot"&&s.diff!=="dificil")s.diff="auto";}
   return s;
@@ -6464,6 +6467,7 @@ async function endMatch(){
     save();}
   const kNow=gotChest?KEYS_PER_CHEST:S.keys;
   endScreen(win,draw,`
+    ${(()=>{const hc=claimable().find(m=>m.r==="hero");return hc?`<button class="endchest feat gold shine top" data-a="claimnow"><span class="ehero">${heroArt(hc.id)}</span><span><b class="out">🎁 ${TT("¡Nuevo héroe!")} ${esc(HEROES[hc.id].n)}</b><small>${TT("Ganado en el camino de trofeos")}</small></span><span class="gbtn green sm">${TT("RECÓGELO")}</span></button>`:"";})()}
     ${gotChest?`<button class="endchest feat gold shine top" data-a="openbox"><img src="${UIA}chest1.webp" alt=""><span><b class="out">¡3 llaves: cofre!</b><small>Toca para abrirlo</small></span><span class="gbtn green sm">ABRIR</span></button>`:""}
     <div class="chips">
       <div class="chip pnl" data-d="0">${ico("trophy")}<b class="out ${delta>0?"up":delta<0?"dn":""}" id="tro" ${delta>0?`data-cu="${delta}"`:""}>${delta>0?"+":""}${delta}</b><small>${TT("Trofeos")} · <span data-tot="${before}" data-to="${S.tro}">${before}</span></small></div>
@@ -6845,6 +6849,7 @@ document.addEventListener("click",e=>{
     case "acclogout2":accLogout();break;
     case "tutskip":sfx("tap");S.tutDone=1;save();EV.add("tut",{s:"skip"});showHome();break;
     case "tutok":TUT.ok();break;
+    case "claimnow":{/* premio del camino de trofeos (héroe nuevo) recogido desde el final de la partida */const l=claimable();if(!l.length)break;l.forEach(m=>S.claimed.push(m.t));save();sfx("tap");el.remove();claimMany(l);break;}
     case "tutnext":sfx("tap");
       /* en los portales web (CrazyGames…) la primera partida de verdad empieza al momento: entre el nombre, el menú y el cofre
          se iba mucha gente. El nombre automático vale (se cambia en Ajustes) y el cofre espera en Inicio */
