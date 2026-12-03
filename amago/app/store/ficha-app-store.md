@@ -14,7 +14,7 @@ Copia y pega cada campo. Los límites de caracteres están comprobados.
 - **Nombre (30):** `AMAGO: Duelo a ciegas`
 - **Subtítulo (30):** `Escóndete, finge y dispara`
 - **Texto promocional (170):** `NUEVO: la ESCALADA. 7 duelos seguidos, un jefe final y mejoras que cambian cada partida. ¿Llegas a la cima?`
-- **Palabras clave (100):** `duelo,1v1,estrategia,hundir la flota,pvp,batalla,online,amigos,escondite,farol,heroes,arena`
+- **Palabras clave (100):** `duelo,1v1,estrategia,roguelike,pvp,batalla,online,amigos,escondite,farol,heroes,arena,jefes`
 - **Descripción:**
 
 ```
@@ -39,7 +39,7 @@ Sin anuncios. Juega como invitado al momento; crea una cuenta gratis (Apple o co
 - **Name (30):** `AMAGO: Blind Duel`
 - **Subtitle (30):** `Hide, feint and strike`
 - **Promotional text (170):** `NEW: THE CLIMB. 7 duels in a row, a final boss and upgrades that change every run. Can you reach the top?`
-- **Keywords (100):** `duel,1v1,pvp,strategy,battleship,hide,bluff,online,friends,arena,heroes,tactics,blind`
+- **Keywords (100):** `duel,1v1,pvp,strategy,roguelike,hide,bluff,online,friends,arena,heroes,tactics,blind`
 - **Description:**
 
 ```
