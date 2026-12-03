@@ -829,6 +829,17 @@ body.replaying .gbottom{opacity:0;pointer-events:none}
 .endscore small{display:block;font-family:var(--f-body);font-size:14px;opacity:.85}
 .gbtn.sm:disabled{filter:none!important;opacity:.9}
 /* tutorial: mano que señala dónde tocar */
+.runlad{display:flex;gap:6px;justify-content:center;margin:6px 0 4px}
+.runlad i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 inherit;background:#0003;color:#fff9;border:2px solid #fff3}
+.runlad i.ok{background:#1fd655;color:#fff;border-color:#9dffb8}.runlad i.cur{background:#ffc83d;color:#3a2600;border-color:#fff;transform:scale(1.18);box-shadow:0 0 12px #ffc83d}
+.runlad i.boss{width:36px;height:36px;font-size:17px}
+.runperks{display:flex;gap:10px;justify-content:center;margin:8px 12px}
+.runperk{flex:0 1 160px;min-width:0;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;cursor:pointer;border:3px solid #ffffff40;transition:transform .12s}
+.runperk:hover{transform:translateY(-4px);border-color:#ffc83d}.runperk:active{transform:scale(.96)}
+.runperk .ri{font-size:44px;line-height:1}.runperk b{font-size:17px}.runperk small{font-size:13px;opacity:.9;text-align:center}
+.runmine{display:flex;gap:8px;justify-content:center;font-size:22px;margin:4px 0}.runmine span{background:#0003;border-radius:10px;padding:2px 8px}
+.runres{text-align:center;font-size:18px;margin:4px 0}
+@media (max-width:480px){.runperks{gap:6px;margin:8px 6px}.runperk{min-height:140px;padding:10px 4px}.runperk .ri{font-size:36px}.runperk b{font-size:14px}.runperk small{font-size:11.5px}}
 .tuthand{position:fixed;z-index:60;font-size:46px;pointer-events:none;transform:translate(-20%,-10%);opacity:0;transition:opacity .3s;filter:drop-shadow(0 3px 2px #0008)}
 .tuthand.on{opacity:1;animation:tuttap 1s ease-in-out infinite}
 /* entrenamiento guiado */
@@ -1991,6 +2002,8 @@ function newRound(tp,tb,opts){
   /* reglas propias de las arenas avanzadas (mismas casillas en las dos islas: es justo para los dos) */
   /* reglas de nivel de la campaña: elx (recarga ×), hpB (vida del rival ×), huB (duración de las huellas del rival ×), noAmago */
   R.mod=opts.mod||{};if(R.mod.hpB){const b=R.heroes.b;b.hp=b.max=Math.round(b.max*R.mod.hpB);}
+  /* Escalada: mejoras de tu lado (hpP vidas extra, es energía inicial; elxP recarga y shP escudo se aplican más abajo) */
+  if(R.mod.hpP){const p=R.heroes.p;p.hp=p.max=p.max+R.mod.hpP;}if(R.mod.es)R.elx.p=Math.min(ELX_MAX,R.elx.p+R.mod.es);
   R.arena=opts.arena||null;R.ultiOn=!!opts.ulti;R.ultiLv=opts.ultiLv||0;/* las ULTIs solo en partidas locales por ahora: online el cliente aún no tiene botón */
   if(R.arena==="volcan")R.lava={next:15,warnAt:12,tiles:shuffle(allCells()).slice(0,2)};
   if(R.arena==="trono"){const c=pick(allCells().filter(([x,y])=>Math.abs(x-2)+Math.abs(y-2)<=2));R.cover={x:c[0],y:c[1],used:{p:false,b:false}};}
@@ -2181,7 +2194,7 @@ function impact(R,p,hk){
   if(inArea(p.cells,v.x,v.y)){
     const cov=R.cover&&!R.cover.used[p.d]&&v.x===R.cover.x&&v.y===R.cover.y;
     if(cov&&v.invulUntil<=R.now&&v.shieldUntil<=R.now){R.cover.used[p.d]=true;p.res="block";mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});call(hk,"cover",p.d);}/* Trono: la estatua para un golpe y se rompe */
-    else if(HEROES[v.type].shell&&!v.shellUsed&&v.invulUntil<=R.now&&v.shieldUntil<=R.now){v.shellUsed=true;p.res="block";mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});call(hk,"shell",p.d);}/* Coraza: el caparazón para un golpe */
+    else if((HEROES[v.type].shell||(p.d==="p"&&R.mod.shP))&&!v.shellUsed&&v.invulUntil<=R.now&&v.shieldUntil<=R.now){v.shellUsed=true;p.res="block";mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});call(hk,"shell",p.d);}/* Coraza: el caparazón para un golpe */
     else if(v.shieldUntil>R.now||v.invulUntil>R.now){if(v.invulUntil<=R.now)v.shieldUntil=0;p.res="block";if(HEROES[v.type].burrow&&!(v.outUntil>R.now))p.under=true;mark(R,p.d,{t:"bloq",x:v.x,y:v.y,until:R.now+MARK_T});}
     else{v.hp=Math.max(0,v.hp-p.dmg);R.dmg[p.o]+=p.dmg;p.res="hit";v.lastHit=R.now;mark(R,p.d,{t:"hit",x:v.x,y:v.y,type:v.type,until:R.now+MARK_T});
       v.invulUntil=R.now+INVUL_T;R.elx[p.d]=Math.min(ELX_MAX,R.elx[p.d]+2);
@@ -2216,7 +2229,7 @@ function tick(R,dt,hk){
   /* entrenamiento: el reloj de la ronda no llega a la muerte súbita mientras el entrenador explica. Antes se paraba R.now entero
      y los disparos en vuelo no llegaban nunca (quien tardaba más de ~37 s se quedaba atascado); ahora solo se retrasa el reloj visible */
   if(R.tutFreeze&&R.now-(R.toff||0)>SUDDEN_T-8)R.toff=R.now-(SUDDEN_T-8);
-  for(const s of SIDES){const h=R.heroes[s],rate=ELX_RATE*(h.turboUntil>R.now?2:1)*(R.sudden?1.5:1)*(1+lvBonus(h.lv).elx)*(R.mod.elx||1);R.elx[s]=Math.min(ELX_MAX,R.elx[s]+rate*dt);}
+  for(const s of SIDES){const h=R.heroes[s],rate=ELX_RATE*(h.turboUntil>R.now?2:1)*(R.sudden?1.5:1)*(1+lvBonus(h.lv).elx)*(R.mod.elx||1)*(s==="p"&&R.mod.elxP||1);R.elx[s]=Math.min(ELX_MAX,R.elx[s]+rate*dt);}
   for(const s of SIDES){const h=R.heroes[s],Hb=HEROES[h.type];if(!Hb.boss)continue;
     if(!h.rage&&h.hp>0&&h.hp<=h.max/2){h.rage=true;call(hk,"enrage",s);}
     if(Hb.push&&R.now>=(h.puAt??=HIDE_T+3.5)){h.puAt=R.now+(h.rage?5.5:7.5);startPush(R,other(s),h.rage?2:1,hk);}/* Reina del Viento: remolino */
@@ -2482,7 +2495,7 @@ const I18N_EN={"☁️ Pasar mi partida a otro móvil":"☁️ Move my game to a
 const TR=(()=>{
   if(LANG==="es")return null;
   /* textos nuevos de las mejoras de menús (auditoría nov 2026) */
-  Object.assign(I18N_EN,{"¡Te dio! Por eso hay que moverse tras disparar. Su disparo deja huella roja: ¡contraataca ahí!":"It hit you! That's why you move after shooting. Its shot leaves a red footprint: counter-attack there!","¡Disparó donde estabas! Pero su disparo deja huella roja en su isla: ¡contraataca ahí!":"It shot where you were! But its shot leaves a red footprint on its island: counter-attack there!","Campaña": "Campaign", "CAMPAÑA · MUNDO 1": "CAMPAIGN · WORLD 1", "Pradera del Rey Topo": "The Mole King's Meadow", "El espantapájaros": "The scarecrow", "Lluvia de energía": "Energy rain", "Sin trucos": "No tricks", "El guardián": "The guardian", "Rey Topo": "Mole King", "👑 JEFE": "👑 BOSS", "REY TOPO": "MOLE KING", "Jefe": "Boss", "JEFE": "BOSS", "NIVEL #": "LEVEL #", "Terremoto": "Earthquake", "Un duelo a una sola ronda para calentar.": "A single-round duel to warm up.", "La energía se recarga al doble para los dos. ¡No pares de disparar!": "Energy refills twice as fast for both. Keep shooting!", "Aquí nadie puede usar el amago. Y Ojo oye tus pasos.": "Nobody can use the feint here. And Ojo hears your steps.", "Muro tiene 9 vidas y sus huellas duran la mitad.": "Muro has 9 lives and its footprints last half as long.", "Vive bajo tierra y nada le alcanza. Solo puedes darle cuando asoma, justo después de lanzar su terremoto.": "He lives underground and nothing reaches him. You can only hit him when he pops up, right after his earthquake.", "Vive bajo tierra: solo se le puede golpear cuando asoma, justo después de atacar.": "Lives underground: can only be hit when he pops up, right after attacking.", "★ Gana · ★★ Pierde 1 vida como mucho · ★★★ Sin perder vida": "★ Win · ★★ Lose 1 life at most · ★★★ Lose no lives", "Premio ya cobrado. Cada estrella nueva da monedas.": "Reward already claimed. Each new star gives coins.", "Premio:": "Reward:", "Volver": "Back", "MAPA": "MAP", "SIGUIENTE": "NEXT", "REPETIR": "REPLAY", "REINTENTAR": "RETRY", "Gemas": "Gems", "Mundo 2 · Bosque de la Araña Madre": "World 2 · Forest of the Spider Mother", "¡Cofre del jefe!": "Boss chest!", "👑 ¡Has derrotado al Rey Topo! Mundo 1 completado.": "👑 You defeated the Mole King! World 1 complete.", "Ya tenías los premios de este nivel.": "You already had this level's rewards.", "Consigue las 3 estrellas ganando sin perder vida.": "Get all 3 stars by winning without losing a life.", "Guarda energía y dispárale justo cuando asoma tras su terremoto.": "Save energy and shoot right when he pops up after his earthquake.", "¡Casi! Prueba con otro héroe.": "So close! Try another hero.", "Solo puedes darle cuando asoma, justo después de atacar": "You can only hit him when he pops up, right after he attacks", "¡REY TOPO FURIOSO!": "MOLE KING ENRAGED!", "Dos terremotos a la vez y asoma menos tiempo": "Two earthquakes at once and he pops up for less time", "⛏️ ¡Bajo tierra!": "⛏️ Underground!", "👑 ¡Asoma! ¡Dale!": "👑 He's up! Hit him!"});
+  Object.assign(I18N_EN,{"Pisos superados":"Floors cleared","Corazón":"Heart","Estrella":"Star","Nuevo: ESCALADA · 7 duelos con mejoras":"New: CLIMB · 7 duels with upgrades","Escalada":"Climb","¡Cima conquistada!":"Summit reached!","Llegaste al piso":"You reached floor","¡Nuevo récord!":"New record!","pisos":"floors","Tu récord":"Your record","Cada escalada sale distinta: otros rivales, otras reglas y otras mejoras.":"Every climb is different: other rivals, other rules and other upgrades.","Lo que has ganado ya es tuyo. Cada escalada sale distinta: prueba otras mejoras.":"What you won is yours to keep. Every climb is different: try other upgrades.","OTRA ESCALADA":"CLIMB AGAIN","¡Piso":"Floor","superado!":"cleared!","Elige una mejora para el resto de la escalada":"Pick an upgrade for the rest of the climb","Siguiente: el jefe final":"Next: the final boss","Siguiente":"Next","Piso":"Floor","¡Escudo!":"Shield!","Corazón extra":"Extra heart","+1 vida en cada duelo":"+1 life in every duel","Recarga rápida":"Fast recharge","Tu energía se recarga un 30 % más rápido":"Your energy recharges 30% faster","Ojo de halcón":"Hawk eye","Las huellas del rival duran el doble":"Rival footprints last twice as long","Arranque":"Head start","Empiezas cada duelo con +3 de energía":"Start every duel with +3 energy","Escudo":"Shield","El primer golpe de cada duelo no te quita vida":"The first hit in each duel costs you no life","Energía rápida para los dos.":"Fast energy for both.","Aquí nadie puede usar el amago.":"Nobody can use the feint here.","Hay telarañas en las dos islas.":"There are webs on both islands.","Las huellas del rival duran menos.":"Rival footprints fade faster.","Duelo a una ronda.":"One-round duel.","Jefe final: ":"Final boss: ","¡Te dio! Por eso hay que moverse tras disparar. Su disparo deja huella roja: ¡contraataca ahí!":"It hit you! That's why you move after shooting. Its shot leaves a red footprint: counter-attack there!","¡Disparó donde estabas! Pero su disparo deja huella roja en su isla: ¡contraataca ahí!":"It shot where you were! But its shot leaves a red footprint on its island: counter-attack there!","Campaña": "Campaign", "CAMPAÑA · MUNDO 1": "CAMPAIGN · WORLD 1", "Pradera del Rey Topo": "The Mole King's Meadow", "El espantapájaros": "The scarecrow", "Lluvia de energía": "Energy rain", "Sin trucos": "No tricks", "El guardián": "The guardian", "Rey Topo": "Mole King", "👑 JEFE": "👑 BOSS", "REY TOPO": "MOLE KING", "Jefe": "Boss", "JEFE": "BOSS", "NIVEL #": "LEVEL #", "Terremoto": "Earthquake", "Un duelo a una sola ronda para calentar.": "A single-round duel to warm up.", "La energía se recarga al doble para los dos. ¡No pares de disparar!": "Energy refills twice as fast for both. Keep shooting!", "Aquí nadie puede usar el amago. Y Ojo oye tus pasos.": "Nobody can use the feint here. And Ojo hears your steps.", "Muro tiene 9 vidas y sus huellas duran la mitad.": "Muro has 9 lives and its footprints last half as long.", "Vive bajo tierra y nada le alcanza. Solo puedes darle cuando asoma, justo después de lanzar su terremoto.": "He lives underground and nothing reaches him. You can only hit him when he pops up, right after his earthquake.", "Vive bajo tierra: solo se le puede golpear cuando asoma, justo después de atacar.": "Lives underground: can only be hit when he pops up, right after attacking.", "★ Gana · ★★ Pierde 1 vida como mucho · ★★★ Sin perder vida": "★ Win · ★★ Lose 1 life at most · ★★★ Lose no lives", "Premio ya cobrado. Cada estrella nueva da monedas.": "Reward already claimed. Each new star gives coins.", "Premio:": "Reward:", "Volver": "Back", "MAPA": "MAP", "SIGUIENTE": "NEXT", "REPETIR": "REPLAY", "REINTENTAR": "RETRY", "Gemas": "Gems", "Mundo 2 · Bosque de la Araña Madre": "World 2 · Forest of the Spider Mother", "¡Cofre del jefe!": "Boss chest!", "👑 ¡Has derrotado al Rey Topo! Mundo 1 completado.": "👑 You defeated the Mole King! World 1 complete.", "Ya tenías los premios de este nivel.": "You already had this level's rewards.", "Consigue las 3 estrellas ganando sin perder vida.": "Get all 3 stars by winning without losing a life.", "Guarda energía y dispárale justo cuando asoma tras su terremoto.": "Save energy and shoot right when he pops up after his earthquake.", "¡Casi! Prueba con otro héroe.": "So close! Try another hero.", "Solo puedes darle cuando asoma, justo después de atacar": "You can only hit him when he pops up, right after he attacks", "¡REY TOPO FURIOSO!": "MOLE KING ENRAGED!", "Dos terremotos a la vez y asoma menos tiempo": "Two earthquakes at once and he pops up for less time", "⛏️ ¡Bajo tierra!": "⛏️ Underground!", "👑 ¡Asoma! ¡Dale!": "👑 He's up! Hit him!"});
   Object.assign(I18N_EN,{"CAMPAÑA · MUNDO #": "CAMPAIGN · WORLD #", "Bosque de la Araña Madre": "Forest of the Spider Mother", "Araña Madre": "Spider Mother", "Jefa": "Boss", "Picadura": "Bite", "El sendero oscuro": "The dark trail", "Doble engaño": "Double trick", "Telarañas": "Cobwebs", "La cazadora": "The huntress", "Sombra golpea sin avisar y aquí sus huellas duran la mitad.": "Sombra strikes without warning, and here its footprints last half as long.", "Las huellas de Truco son falsas. La energía se recarga un 50 % más rápido para los dos.": "Truco's footprints are fake. Energy refills 50% faster for both.", "Salen telarañas en las dos islas: quien pise una queda atrapado 2 s y a la vista.": "Cobwebs appear on both islands: step on one and you're stuck for 2 s and visible.", "Mira tiene 4 vidas y quita 2 por disparo. Y sigue habiendo telarañas.": "Mira has 4 lives and deals 2 per shot. And there are still cobwebs.", "Llena tu isla de telarañas. Si pisas una, quedas atrapado 2 s y te ve. Rodéalas y contraataca.": "She fills your island with cobwebs. Step on one and you're stuck for 2 s and she sees you. Go around them and strike back.", "Llena tu isla de telarañas: si pisas una, quedas atrapado 2 s y a la vista.": "Fills your island with cobwebs: step on one and you're stuck for 2 s and visible.", "Si pisas una telaraña, quedas atrapado 2 s y a la vista": "Step on a cobweb and you're stuck for 2 s and visible", "¡ARAÑA MADRE FURIOSA!": "SPIDER MOTHER ENRAGED!", "Más telarañas y más seguidas": "More cobwebs, more often", "👑 ¡Has derrotado a la Araña Madre! Mundo 2 completado.": "👑 You defeated the Spider Mother! World 2 complete.", "No pises las telarañas: rodéalas y muévete tras cada disparo.": "Don't step on the cobwebs: go around them and move after every shot.", "¡Atrapado!": "Stuck!", "¡Atrapado! ¡Dale!": "Stuck! Hit them!", "¡FURIA!": "RAGE!", "Mundo 3 · Volcán del Coloso de Lava": "World 3 · Volcano of the Lava Colossus", "Mundo # · Pradera del Rey Topo": "World # · The Mole King's Meadow", "Mundo # · Bosque de la Araña Madre": "World # · Forest of the Spider Mother", "Derrota al jefe de este mundo": "Defeat this world's boss", "Entrar": "Enter", "MUNDO #": "WORLD #", "ARAÑA MADRE": "SPIDER MOTHER"});
   Object.assign(I18N_EN,{"¡Bien jugado!":"Well played!","¡Uy!":"Oops!","¡Ja, ja!":"Ha ha!","¡Te pillé!":"Got you!","Reacciones":"Reactions","Música":"Music","¿Te avisamos?":"Want a heads-up?","Un aviso cuando haya un reto del día nuevo. Como mucho uno al día, y lo apagas cuando quieras en Ajustes.":"A notification when there's a new daily challenge. At most one a day, and you can turn it off anytime in Settings.","SÍ, AVÍSAME":"YES, NOTIFY ME","Avisos (como mucho 1 al día)":"Notifications (at most 1 a day)"});
   Object.assign(I18N_EN,{"¿Tu amigo te ganaría?":"Could your friend beat you?","Rétale con un enlace: juega desde el navegador, sin instalar nada.":"Challenge them with a link: they play in the browser, no install needed."});
@@ -2877,6 +2890,7 @@ const CNT={done:new Set(),
     if(k==="app_open")this.hit("open",{ms:d&&d.ms,nw:d&&!d.games?1:0});
     else if(k==="tut"&&d&&d.s)this.hit("tut_"+d.s);
     else if(k==="round_start"&&!(d&&d.tut)){this.hit("round");if(d&&d.n>=2)this.hit("r2");}
+    else if(k==="run_start")this.hit("run");else if(k==="run_floor"&&d&&d.win&&d.n>=3){this.hit("run3");if(d.n>=7)this.hit("run7");}else if(k==="run_perk"&&d&&d.n===3)this.hit("run2b");
     else if(k==="first_shot")this.hit("shot1");
     else if(k==="match_end"&&d){const n=d.n>=5?5:d.n>=3?3:d.n;this.hit("match"+n);}
     else if(k==="kb_move")this.hit("kb");}catch(e){}}};
@@ -5094,6 +5108,7 @@ function showHome(){
     <div class="sidecol r">
       ${box?`<button class="sbtn chest hop" data-a="openbox"><i class="badge">${box}</i><span class="sq"><img src="${UIA}chest${Math.max(...S.box)}.webp" alt=""></span><span class="lb out">¡Ábrelo!</span></button>`:""}
       ${S.tutDone&&S.games>=2?`<button class="sbtn" data-a="isle">${isleNew()?`<i class="badge soft"></i>`:""}<span class="sq pnl">${isleIco()}</span><span class="lb out">${TT("Mi isla")}</span></button>`:""}
+      ${S.tutDone&&S.games>=1?`<button class="sbtn" data-a="rungo">${!S.runBest?`<i class="badge soft"></i>`:""}<span class="sq pnl"><span class="cmico">🧗</span>${S.runBest?`<span class="bar mini"><u style="width:${S.runBest/RUN_N*100}%"></u></span>`:""}</span><span class="lb out">${TT("Escalada")}</span></button>`:""}
       ${S.tutDone&&S.games>=2?`<button class="sbtn" data-a="daily">${dlyDone()?"":`<i class="badge soft"></i>`}<span class="sq pnl">${calIco()}${dlyDone()?`<i class="okc"></i>`:""}</span><span class="lb out">${TT("Reto")}</span></button>`:""}
       <button class="keymod pnl" data-a="keysinfo"><img class="c" src="${UIA}chest1.webp" alt=""><span class="slots">${[0,1,2].map(i=>`<i class="well ${i===S.keys&&S.keys===2?"glow":""}"><img class="${i<S.keys?"":"off"}" src="${UIA}key.webp" alt=""></i>`).join("")}</span></button>
     </div>
@@ -5859,7 +5874,7 @@ const CAMP_BOT={
 };
 const campLv=()=>G.lvl||CAMP[G.camp.w].lv[G.camp.l];
 const curArena=()=>G&&G.camp?(G.lvl?G.lvl.arena:CAMP[G.camp.w].k):arenaOf(S.tro).a.k;
-const campTag=()=>G.camp.daily?"RETO DEL DÍA":campLv().boss?"JEFE":"NIVEL "+(G.camp.l+1);
+const campTag=()=>G.camp.run?(G.run.floor>=RUN_N?"👑 JEFE FINAL":"PISO "+G.run.floor+"/"+RUN_N):G.camp.daily?"RETO DEL DÍA":campLv().boss?"JEFE":"NIVEL "+(G.camp.l+1);
 /* ================= reto del día: el mismo para todos (sale de la fecha), una ronda, reintentos sin límite =================
    Premios: la 1.ª vez que lo superas hoy y la 1.ª vez con 3 estrellas. Cada 5 días superados (no hace falta que sean seguidos), gemas. */
 const DAILY_RULES=[
@@ -5916,6 +5931,92 @@ async function endDaily(w){
       ${!win?`<p class="sub in">${TT("Puedes reintentarlo todas las veces que quieras. Cambia a medianoche.")}</p>`:stars<3?`<p class="sub in">${TT("Consigue las 3 estrellas ganando sin perder vida.")}</p>`:""}
     </div>
     <div class="endbtns"><button class="gbtn blue" data-a="home" aria-label="Inicio"><img src="${UIA}house.webp" alt="" style="width:34px;height:34px"></button><button class="gbtn xl shine" data-a="dailygo">${win&&stars===3?"REPETIR":"REINTENTAR"}</button></div>`);
+}
+/* ================= ESCALADA: 7 duelos seguidos a una ronda. Tras cada victoria eliges 1 de 3 mejoras que solo valen en esa escalada
+   (como un «roguelite»: cada escalada sale distinta). Lo ganado en cada piso se cobra al momento; perder solo termina la escalada,
+   nunca quita nada, y se puede empezar otra cuando quieras. Sin temporizadores ni nada que caduque ================= */
+const RUN_N=7;
+const RUN_PERKS={
+  vida:{i:"❤️",n:"Corazón extra",d:"+1 vida en cada duelo",max:3},
+  recarga:{i:"⚡",n:"Recarga rápida",d:"Tu energía se recarga un 30 % más rápido",max:3},
+  halcon:{i:"👀",n:"Ojo de halcón",d:"Las huellas del rival duran el doble",max:1},
+  arranque:{i:"🚀",n:"Arranque",d:"Empiezas cada duelo con +3 de energía",max:2},
+  escudo:{i:"🛡️",n:"Escudo",d:"El primer golpe de cada duelo no te quita vida",max:1},
+};
+const RUN_MODS=[{m:{elx:1.5},t:"Energía rápida para los dos."},{m:{noAmago:1},t:"Aquí nadie puede usar el amago."},{m:{webs:1},t:"Hay telarañas en las dos islas."},{m:{huB:.6},t:"Las huellas del rival duran menos."}];
+const RUN_BOT=["a","a","b","b","c","d"];
+const runBosses=()=>CAMP.flatMap(W=>W.lv.filter(L=>L.boss).map(L=>({...L,arena:W.k})));
+const runDay=()=>{if(!S.run||S.run.d!==today())S.run={d:today(),best:(S.run&&S.run.best)||0,top:0,runs:(S.run&&S.run.runs)||0,got:[]};return S.run;};
+function runLv(){
+  const r=G.run,n=r.floor,pk=r.perks;let L;
+  if(n>=RUN_N)L={...r.boss,n:"Jefe final: "+TT(r.boss.n),coins:40,mod:{...(r.boss.mod||{})}};
+  else{const foe=r.foes[n-1],md=r.mods[n-1];
+    L={n:"Piso "+n+" de "+RUN_N,foe,bot:RUN_BOT[n-1],coins:10+n*4,arena:r.arena,mod:md?{...md.m}:{},d:md?md.t:"Duelo a una ronda."};
+    if(n>=5)L.mod.hpB=1.34;}
+  /* tus mejoras (solo tu lado) */
+  if(pk.vida)L.mod.hpP=pk.vida;if(pk.recarga)L.mod.elxP=1+.3*pk.recarga;if(pk.halcon)L.mod.huB=(L.mod.huB||1)*2;if(pk.arranque)L.mod.es=3*pk.arranque;if(pk.escudo)L.mod.shP=1;
+  return L;
+}
+function runStart(){
+  const rd=runDay();rd.runs++;
+  const pool=shuffle(IDS.filter(i=>i!==S.fav)),arenas=CAMP.map(W=>W.k);
+  G={online:false,camp:{w:-1,l:0,run:true},score:{p:0,b:0},round:1,used:{p:[],b:[]},tutorial:false,opp:{name:"",tro:0},oppPool:[],
+    run:{floor:1,perks:{},boss:pick(runBosses()),foes:pool.slice(0,RUN_N-1),arena:pick(arenas.slice(0,Math.max(1,Math.min(arenas.length,1+Math.floor(S.tro/150))))),
+      mods:[null].concat(Array.from({length:RUN_N-2},(_,i)=>i>=1||Math.random()<.5?pick(RUN_MODS):null)),coins:0,items:[]}};
+  runPrep();EV.add("run_start",{n:rd.runs});save();showPick();
+}
+function runPrep(){G.lvl=runLv();G.score={p:0,b:0};G.round=1;G.used={p:[],b:[]};G.oppPool=[G.lvl.foe];G.opp.name=TT(HEROES[G.lvl.foe].n);}
+const runLadder=()=>`<div class="runlad">${Array.from({length:RUN_N},(_,i)=>{const f=i+1,c=G&&G.run?G.run.floor:0;return `<i class="${f<c?"ok":f===c?"cur":""} ${f===RUN_N?"boss":""}">${f===RUN_N?"👑":f<c?"✓":f}</i>`;}).join("")}</div>`;
+function runPerkLine(){const pk=G.run.perks,k=Object.keys(pk);return k.length?`<div class="runmine">${k.map(x=>`<span title="${TT(RUN_PERKS[x].n)}">${RUN_PERKS[x].i}${pk[x]>1?"×"+pk[x]:""}</span>`).join("")}</div>`:"";}
+/* premio de cada piso: monedas siempre; piezas y cofre la primera vez que llegas a ese piso cada día (para que no sea una granja) */
+function runReward(n){
+  const rd=runDay(),items=[],c=G.lvl.coins;items.push({k:"coins",n:c});
+  if(!rd.got.includes(n)){rd.got.push(n);
+    if(n===2||n===4)items.push({k:"heart",n:1});if(n===3||n===5)items.push({k:"ustar",n:1});if(n===6)items.push({k:"pp",n:30});
+    if(n===RUN_N){items.push({k:"gems",n:10});if(S.box.length<BOX_MAX)S.box.push(2);}}
+  applyItems(items);G.run.coins+=c;G.run.items.push(...items.filter(i=>i.k!=="coins"));
+  return items;
+}
+const runItemTxt=it=>it.k==="coins"?`+${it.n} ${ico("coin","s")}`:it.k==="heart"?"+1 ❤️":it.k==="ustar"?"+1 ⭐":it.k==="pp"?`+${it.n} ${ico("power","s")}`:it.k==="gems"?`+${it.n} ${ico("gem","s")}`:"";
+async function endRun(w){
+  const me=R.heroes.p,win=w==="p",n=G.run.floor,rd=runDay();
+  EV.add("run_floor",{n,win,hero:me.type,foe:R.heroes.b.type,dur:Math.round(R.now)});
+  if(win)S.hw[me.type]=(S.hw[me.type]||0)+1;
+  G.used.p=[me.type];R=null;
+  if(win&&n<RUN_N){const got=runReward(n);rd.top=Math.max(rd.top,n);rd.best=Math.max(rd.best,n);save();runPerkScreen(got);return;}
+  const reached=win?RUN_N:n-1,newBest=reached>((S.runBest)||0);
+  if(win){runReward(n);}
+  rd.top=Math.max(rd.top,reached);rd.best=Math.max(rd.best,reached);S.runBest=Math.max(S.runBest||0,reached);
+  if(win)S.runWins=(S.runWins||0)+1;
+  EV.add("run_end",{reached,win});save();G.score=null;
+  const its=G.run.items;
+  endScreen(win,false,`${win?`<div class="cmko in"><img src="${window.AMAGO_ASSETS||""}sprites/${G.run.boss.foe}.webp" alt=""><b class="out">K.O.</b></div>`:""}
+    <p class="cmend out">🧗 ${TT("Escalada")}</p>${runLadder().replace('class="runlad"','class="runlad in"')}
+    <p class="runres out">${win?TT("¡Cima conquistada!"):TT("Llegaste al piso")+" "+n}</p>
+    <div class="chips">${G.run.coins?`<div class="chip pnl in">${ico("coin")}<b class="out up">+${G.run.coins}</b><small>Monedas</small></div>`:""}${its.map(it=>it.k==="heart"?`<div class="chip pnl in"><span class="pce">❤️</span><b class="out up">+${it.n}</b><small>${TT("Corazón")}</small></div>`:it.k==="ustar"?`<div class="chip pnl in"><span class="pce">⭐</span><b class="out up">+${it.n}</b><small>${TT("Estrella")}</small></div>`:it.k==="gems"?`<div class="chip pnl in">${ico("gem")}<b class="out up">+${it.n}</b><small>Gemas</small></div>`:it.k==="pp"?`<div class="chip pnl in">${ico("power")}<b class="out up">+${it.n}</b><small>${TT("Poder")}</small></div>`:"").join("")}</div>
+    <div class="endrows">${runPerkLine().replace('class="runmine"','class="runmine in"')}
+      ${newBest?`<div class="erow pnl goalrow in"><span class="rmed">🏅</span><span><em>${TT("¡Nuevo récord!")}</em> ${TT("Pisos superados")}: ${reached}</span></div>`:`<div class="erow pnl in">${ico("star")}<span>${TT("Tu récord")}: ${S.runBest||0}/${RUN_N} ${TT("pisos")}</span></div>`}
+      <p class="sub in">${win?TT("Cada escalada sale distinta: otros rivales, otras reglas y otras mejoras."):TT("Lo que has ganado ya es tuyo. Cada escalada sale distinta: prueba otras mejoras.")}</p></div>
+    <div class="endbtns"><button class="gbtn blue" data-a="home" aria-label="Inicio"><img src="${UIA}house.webp" alt="" style="width:34px;height:34px"></button><button class="gbtn xl shine" data-a="rungo">${TT("OTRA ESCALADA")}</button></div>`);
+}
+function runPerkScreen(got){
+  UI.screen="runperk";app.className="center pick";stopLoop();CG.play(false);
+  const pk=G.run.perks,can=Object.keys(RUN_PERKS).filter(k=>(pk[k]||0)<RUN_PERKS[k].max),offer=shuffle(can).slice(0,3);G.run.offer=offer;
+  const nx=G.run.floor+1,boss=nx>=RUN_N;
+  app.innerHTML=`<div class="mbg"></div><div class="pickhead"><h2 class="out">🧗 ${TT("¡Piso")} ${G.run.floor} ${TT("superado!")}</h2></div>
+    ${runLadder()}
+    <p class="runres out">${got.map(runItemTxt).join(" · ")}</p>
+    <p class="slogan">${TT("Elige una mejora para el resto de la escalada")}</p>
+    <div class="runperks">${offer.map(k=>{const P=RUN_PERKS[k],l=pk[k]||0;return `<button class="runperk pnl" data-a="runperk" data-k="${k}"><span class="ri">${P.i}</span><b class="out">${TT(P.n)}${l?` ×${l+1}`:""}</b><small>${TT(P.d)}</small></button>`;}).join("")}</div>
+    ${runPerkLine()}
+    <p class="slogan">${boss?"👑 "+TT("Siguiente: el jefe final"):TT("Siguiente")+": "+TT("Piso")+" "+nx+" · "+HEROES[G.run.foes[nx-1]].n}</p>`;
+}
+async function runNext(k){
+  if(!G||!G.run||UI.screen!=="runperk"||!G.run.offer||!G.run.offer.includes(k))return;
+  G.run.offer=null;G.run.perks[k]=(G.run.perks[k]||0)+1;G.run.floor++;runPrep();
+  EV.add("run_perk",{k,n:G.run.floor});
+  if(GFX)await Promise.race([GFX.loadArena(curArena()),sleep(4000)]);
+  startRound();
 }
 function calIco(){const d=new Date(),m=d.toLocaleDateString(LANG,{month:"short"}).replace(".","").slice(0,3).toUpperCase();return `<span class="calico"><b>${m}</b><i>${d.getDate()}</i></span>`;}
 function dailyModal(){
@@ -6085,6 +6186,7 @@ async function startRound(){
   R.paused=false;
   EV.add("round_start",{n:G.round,hero:tp,opp:tb,tut:!!G.tutorial,mode:"bot"});
   if(!G.tutorial&&S.games<=3&&$("#amagob"))toast("amagonew","🎭 <b>¡Nuevo: AMAGO!</b> Deja una huella falsa en tu isla para que el rival dispare donde no estás.");
+  if(G.camp&&G.camp.run&&!campLv().boss){await sleep(500);if(R&&!R.over)banner("🧗 "+campTag(),TT(campLv().d),"blue",2000);return;}
   if(G.camp&&G.camp.daily){await sleep(500);if(R&&!R.over)banner("📅 "+TT(campLv().n).toUpperCase(),TT(campLv().d),"blue",2200);return;}
   if(G.camp){if(campLv().boss){await sleep(650);if(R&&!R.over){sfx("roar");B3.shake(.35);}if(R&&!R.over)bossBanner(campLv().foe,"👑 "+TT(campLv().n).toUpperCase(),TT(campLv().intro),2300);}return;}
   if(G.tut)TUT.go();
@@ -6397,7 +6499,7 @@ async function endRound(w){
   const recs=statRound(w);
   renderLive();EV.add("round_end",{win:w==="p",draw:!w,dur:Math.round(R.now*10)/10,hero:R.heroes.p.type,opp:R.heroes.b.type,n:G.round,mode:"bot",tut:!!G.tutorial});
   const b=R.heroes.b;await revealFoe(b.x,b.y,b.type,w);
-  if(G.camp)return G.camp.daily?endDaily(w):endCamp(w);
+  if(G.camp)return G.camp.run?endRun(w):G.camp.daily?endDaily(w):endCamp(w);
   const ko=R.heroes.p.hp<=0||R.heroes.b.hp<=0,need=G.short?1:2,decisive=w&&(G.score[w]+1>=need||G.round>=5);
   if(ko&&decisive&&!G.tutorial){REC.clip=null;G.hl=w==="p"&&R.heroes.b.hp<=0?hlRate():null;await playReplay(w,G.hl);await hlKeep(G.hl);}
   if(w)G.score[w]++;
@@ -6511,6 +6613,7 @@ async function endMatch(){
       ${misReady()?`<button class="pillbtn" data-a="missions" style="align-self:center">✅ ¡Misión completada! Cóbrala</button>`:claimable().length?`<button class="pillbtn" data-a="tab" data-t="road" style="align-self:center">${ico("trophy","s")} ¡Premios en el camino de trofeos!</button>`:""}
     </div>
     ${REC.clip&&!G.hl?`<button class="pillbtn" data-a="shareclip" style="align-self:center">📤 Compartir la repetición</button>`:""}
+    ${!G.tut&&!G.online&&S.games>=2?`<button class="pillbtn runcta" data-a="rungo" style="align-self:center">🧗 ${S.runBest?TT("Escalada")+" · "+TT("Tu récord")+" "+S.runBest+"/"+RUN_N:TT("Nuevo: ESCALADA · 7 duelos con mejoras")}</button>`:""}
     ${G.tut?`<div class="endbtns"><button class="gbtn xl shine" data-a="tutnext">${PORTAL?"¡A POR LA PRIMERA PARTIDA!":"CONTINUAR"}</button></div>`:`<div class="endbtns"><button class="gbtn blue" data-a="home" aria-label="Inicio"><img src="${UIA}house.webp" alt="" style="width:34px;height:34px"></button><button class="gbtn xl shine" data-a="play" ${!win&&!draw&&!G.online?`data-rev="1"`:""}>${win||draw?"JUGAR OTRA":"¡REVANCHA!"}</button></div>`}`);
   /* revelado en secuencia; un toque en cualquier parte lo acelera */
   UI.fast=false;const skip=()=>{UI.fast=true;};document.addEventListener("pointerdown",skip,{once:true});
@@ -6840,7 +6943,7 @@ const ui={
   ping(){sfx("radar");},
   web(d){if(UI.screen!=="game")return;sfx("web");if(d==="p")toast("webs","🕸️ <b>¡Telarañas!</b> Si pisas una, quedas atrapado 2 s y el rival te ve. Rodéalas.");},
   frozen(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"❄️ "+TT("¡Congelado!"),"bad");sfx("hurt");buzz([30,20,30]);vignette();}else if(x>=0){const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"❄️ "+TT("¡Congelado!"),"big");sfx("near");}else{toast("frz","❄️ <b>¡Rival congelado!</b> No puede moverse 2 s: si sabes dónde está, ¡dispara!");sfx("near");}},
-  shell(s){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🐢 "+TT("¡Caparazón!"),"big");sfx("near");}else toast("shell_"+Date.now(),"🐢 "+TT("Su caparazón ha parado el golpe"));},
+  shell(s){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,HEROES[R.heroes.p.type].shell?"🐢 "+TT("¡Caparazón!"):"🛡️ "+TT("¡Escudo!"),"big");sfx("near");}else toast("shell_"+Date.now(),"🐢 "+TT("Su caparazón ha parado el golpe"));},
   puffed(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"🐡 "+TT("¡Te veo!"),"big");sfx("near");}else{const c=B3.heroScreen();floatText(c.x,c.y,"🐡 "+TT("¡Te ha visto!"),"bad");buzz(30);}},
   pinched(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🦀 "+TT("¡Arrastrado!"),"bad");sfx("hurt");buzz(30);}else{const c=B3.screenPos("b",x,y,1);floatText(c.x,c.y,"🦀 "+TT("¡A la vista!"),"big");sfx("near");}},
   stuck(s,x,y){if(UI.screen!=="game")return;if(s==="p"){const c=B3.heroScreen();floatText(c.x,c.y,"🕸️ "+TT("¡Atrapado!"),"bad");sfx("hurt");buzz([30,20,30]);vignette();}
@@ -6936,6 +7039,8 @@ document.addEventListener("click",e=>{
       const c=B3.screenPos(b,2,2);floatText(c.x,c.y,b==="p"?"👇 "+TT("Toca una casilla de tu isla"):"👆 "+TT("Toca una casilla de la isla roja"),"near");}break;
     case "camp":sfx("tap");UI.modal=null;renderModal();EV.add("screen",{s:"camp"});showCamp();break;
     case "daily":sfx("tap");UI.modal={k:"daily"};renderModal();break;
+    case "rungo":sfx("go");actx();UI.modal=null;renderModal();runStart();break;
+    case "runperk":sfx("tap");runNext(el.dataset.k);break;
     case "dailygo":sfx("go");actx();UI.modal=null;renderModal();dailyStart();break;
     case "camproad":{const r=campRoadNext();if(!campRoadClaim()){sfx("nope");break;}sfx("chest");buzz(30);showCamp(UI.campW);
       UI.modal={k:"info",stay:1,title:"⭐ ¡Premio de estrellas!",text:[r.coins?"+"+r.coins+" monedas":"",r.gems?"+"+r.gems+" gemas":"",r.chest?(r.chest>=3?"Cofre grande":"Cofre"):""].filter(Boolean).join(" · ")+(campRoadNext()?". Siguiente premio a las "+campRoadNext().at+" estrellas.":". ¡Has completado el camino de estrellas!")};renderModal();break;}
