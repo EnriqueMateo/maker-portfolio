@@ -82,12 +82,13 @@ async function statsPage(store) {
   const steps = [["open", "Abre el juego"], ["tut_start", "Empieza el entrenamiento"], ["tut_move", "Se mueve (entrenamiento)"], ["tut_shoot", "Llega a disparar (entrenamiento)"], ["tut_escape", "Acierta su primer disparo"], ["tut_counter", "Contraataca"], ["tut_free2", "Aprende el amago"], ["tut_done", "Termina el entrenamiento"], ["round", "Empieza una partida de verdad"], ["r2", "Llega a la 2.ª ronda (partida de verdad)"], ["shot1", "Primer disparo fuera del entrenamiento"], ["match1", "Termina 1 partida"], ["match2", "Termina 2 partidas"], ["match3", "Termina 3 partidas"], ["match5", "Termina 5 o más"], ["t1", "Sigue jugando al minuto"], ["t3", "Sigue a los 3 minutos"], ["t6", "Sigue a los 6 minutos"], ["kb", "Usa el teclado"]];
   const portals = [...new Set(cev.map((e) => (e.d && e.d.p) || "otro"))].sort();
   const cnt = (k, p) => cev.filter((e) => e.k === "c_" + k && (!p || (e.d && e.d.p === p))).length;
+  const cdv = (k, v) => cev.filter((e) => e.k === "c_" + k && e.d && e.d.dv === v).length;
   const loads = cev.filter((e) => e.k === "c_open" && e.d && typeof e.d.ms === "number").map((e) => e.d.ms).sort((a, b) => a - b);
   const loadMed = loads.length ? (loads[loads.length >> 1] / 1000).toFixed(1) + " s" : "–";
   const cdays = [];
   for (let i = 6; i >= 0; i--) { const d = today - i; const de = cev.filter((e) => day(e.t) === d); const c = (k) => de.filter((e) => e.k === "c_" + k).length; cdays.push([new Date(d * DAY).toISOString().slice(5, 10), c("open"), c("tut_shoot"), c("round"), c("match1"), c("t3"), c("t6")]); }
   const anon = `<h2>Embudo anónimo · últimos 7 días</h2><p class="n">Contadores sin identificador (cada paso cuenta una vez por visita). Carga mediana hasta poder jugar: ${loadMed}</p>
-<table>${rw(["Paso", "Todos", ...portals])}${steps.map(([k, n]) => rw([n, cnt(k), ...portals.map((p) => cnt(k, p))])).join("")}</table>
+<table>${rw(["Paso", "Todos", "🖥️ ordenador", "📱 móvil", ...portals])}${steps.map(([k, n]) => rw([n, cnt(k), cdv(k, "pc"), cdv(k, "mov"), ...portals.map((p) => cnt(k, p))])).join("")}</table>
 <h2>Anónimo por día</h2><table>${rw(["Día", "Abren", "Disparan (entr.)", "Partida real", "1 partida", "3 min", "6 min"])}${cdays.map(rw).join("")}</table>`;
   const row = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMAGO · métricas</title>

@@ -5058,7 +5058,7 @@ const arenaTile=()=>{try{return ARENA_TILE[arenaOf(S.tro).a.k]||ARENA_TILE.prade
 function isleIco(t,f){t=t||myIsle()||arenaTile();f=f||myFrame();
   return `<span class="isleico" style="--a:${hx(t[0])};--b:${hx(t[1])};--f:${hx(f[0])}">${Array.from({length:9},(_,i)=>`<i class="${i%2?"b":""}"></i>`).join("")}</span>`;}
 /* la mano del tutorial nunca se sale de la pantalla (se cortaba en los bordes) */
-function placeHand(el,x,y){el.style.left=Math.max(6,Math.min(innerWidth-64,x))+"px";el.style.top=Math.max(70,Math.min(innerHeight-90,y))+"px";
+function placeHand(el,x,y){el.style.left=Math.max(6,Math.min(innerWidth-64,x))+"px";el.style.top=Math.max(70,Math.min(innerHeight-58,y))+"px";
   /* si lo que señala queda detrás del cuadro del entrenador, el cuadro sube arriba (la mano tapaba el texto) */
   const c=document.querySelector(".tcoach");if(c){const r=c.getBoundingClientRect(),up=c.classList.contains("up");const hit=!up&&y>r.top-40&&y<r.bottom+20;if(hit)c.classList.add("up");else if(up&&y<innerHeight*.45)c.classList.remove("up");}}
 /* ---- inicio ---- */
