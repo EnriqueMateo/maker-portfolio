@@ -6164,7 +6164,7 @@ function startMatch(){
 /* mientras aprendes (primeras 10 partidas contra la máquina) puedes repetir héroe: obligar a cambiar a uno que no conoces echaba a la gente */
 const repOK=()=>!!G&&!G.online&&!G.camp&&S.games<10;
 function availP(){if(repOK())return S.unl.slice();const a=S.unl.filter(i=>!G.used.p.includes(i));return a.length?a:S.unl.slice();}
-function starsHTML(s){return (G.short?[0]:[0,1]).map(i=>`<span class="${i<G.score[s]?"on":"off"}">★</span>`).join("");}
+function starsHTML(s){return (G.short||G.tut?[0]:[0,1]).map(i=>`<span class="${i<G.score[s]?"on":"off"}">★</span>`).join("");}
 function showPick(){if(GFX)GFX.loadArena(curArena());
   leaveHome();
   UI.screen="pick";app.className="center pick";stopLoop();FX.ps.length=0;
@@ -6183,7 +6183,7 @@ function showPick(){if(GFX)GFX.loadArena(curArena());
     ${G.online&&G.oppReady&&!wait?`<p class="slogan">✅ ${esc(G.opp.name)} ya ha elegido</p>`:""}`;
   /* rondas 2+ contra la máquina: empieza sola en 4 s con el héroe elegido (tocar otro héroe la para) */
   clearInterval(UI.autoPick);
-  if(!G.online&&!G.camp&&G.round>1&&!G.pickHold){const tk=G.round,b0=$(".fightbtn"),lab=b0?b0.textContent:"";let n=4;
+  if(!G.online&&!G.camp&&(G.round>1||G.short)&&!G.pickHold){const tk=G.round,b0=$(".fightbtn"),lab=b0?b0.textContent:"";let n=4;
     if(b0)b0.innerHTML=lab+' <small class="autoc">4</small>';
     UI.autoPick=setInterval(()=>{const b=$(".fightbtn");if(UI.screen!=="pick"||!G||G.round!==tk||G.pickHold||!b||UI.modal){clearInterval(UI.autoPick);return;}
       n--;if(n<=0){clearInterval(UI.autoPick);b.click();}else{const c=b.querySelector(".autoc");if(c)c.textContent=n;}},1000);}
@@ -6202,11 +6202,12 @@ async function startRound(){
   await vsAndCountdown(tp,tb);
   R.paused=false;
   EV.add("round_start",{n:G.round,hero:tp,opp:tb,tut:!!G.tutorial,mode:"bot"});
-  if(!G.tutorial&&S.games<=3&&$("#amagob"))toast("amagonew","🎭 <b>¡Nuevo: AMAGO!</b> Deja una huella falsa en tu isla para que el rival dispare donde no estás.");
+  if(!G.tutorial&&!G.short&&S.games<=3&&$("#amagob"))toast("amagonew","🎭 <b>¡Nuevo: AMAGO!</b> Deja una huella falsa en tu isla para que el rival dispare donde no estás.");
   if(G.camp&&G.camp.run&&!campLv().boss){await sleep(500);if(R&&!R.over)banner(""+campTag(),TT(campLv().d),"blue",2000);return;}
   if(G.camp&&G.camp.daily){await sleep(500);if(R&&!R.over)banner("📅 "+TT(campLv().n).toUpperCase(),TT(campLv().d),"blue",2200);return;}
   if(G.camp){if(campLv().boss){await sleep(650);if(R&&!R.over){sfx("roar");B3.shake(.35);}if(R&&!R.over)bossBanner(campLv().foe,"👑 "+TT(campLv().n).toUpperCase(),TT(campLv().intro),2300);}return;}
   if(G.tut)TUT.go();
+  else if(G.short&&!G.online&&!G.camp)TUT.live();
   else if(G.tutorial&&G.round===1){toast("tut1","🫣 Tu héroe está escondido en tu isla <b>verde</b>. El rival, en la <b>roja</b>: ¡adivina dónde y dispárale!");tutHand();}
   else ctrlTip();
 }
@@ -6248,7 +6249,7 @@ const TUT={
   /* posiciones fijas y vida extra para el jugador */
   setup(R){
     const p=R.heroes.p,b=R.heroes.b;
-    p.x=1;p.y=2;b.x=3;b.y=2;b.hp=b.max=3;p.max=p.hp=HEROES[p.type].hp+3;
+    p.x=1;p.y=2;b.x=3;b.y=2;b.hp=b.max=2;/* una ronda corta: un acierto guiado y uno tuyo */p.max=p.hp=HEROES[p.type].hp+3;
     R.bot.passiveUntil=G.round<=2?1e9:R.now+3;R.bot.dodge=0;R.tutFreeze=G.round<=2;/* en la ronda 3 no hay guion: el entrenador juega */
     if(G.round===1)R.nextBoost=1e9;/* sin objetos mientras aprendes */
     b.ultiUsed=true;/* el entrenador no usa su ULTI: aquí la aprendes tú */
@@ -6317,28 +6318,10 @@ const TUT={
     const hp0=foe.hp;
     if(!await until(()=>{fuel(H.cost);return foe.hp<hp0;}))return;
     B3.reveal(foe.x,foe.y,0);
-    /* 4. tu huella te delata: escapa */
-    EV.add("tut",{s:"escape"});
-    const fp=[me.x,me.y],cells=AMAGO.areaOf(AMAGO.patOf(R,"b"),fp[0],fp[1]);
-    const d=c=>Math.abs(c[0]-fp[0])+Math.abs(c[1]-fp[1]);
-    const safe=AMAGO.allCells().filter(([x,y])=>!AMAGO.inArea(cells,x,y)).sort((a,b)=>d(a)-d(b)||Math.abs(a[1]-fp[1])-Math.abs(b[1]-fp[1]))[0];
-    this.point(()=>B3.screenPos("p",safe[0],safe[1],.2));
-    this.coach("¡Tocado! Pero al disparar dejas una huella 👣 y el rival ve desde dónde. ¡Escapa!");
-    /* nunca se queda atascado: si en 9 s no ha salido de la zona, el rival dispara igual (y si le da, también enseña) */
-    const tEsc=Date.now();
-    if(!await until(()=>{fuel(3);return (!AMAGO.inArea(cells,me.x,me.y)&&!me.path.length)||Date.now()-tEsc>9000;}))return;
-    const hpMe=me.hp;
-    this.unpoint();R.elx.b=AMAGO.ELX_MAX;foe.cdUntil=0;AMAGO.fire(R,"b",fp[0],fp[1],ui);
-    if(!await until(()=>!R.projs.some(p=>p.o==="b")))return;
-    /* 5. contraataque a su huella, sin pantalla parada (con el botón «¡A POR ÉL!» se iba la mitad) */
-    EV.add("tut",{s:"counter"});
-    this.point(()=>B3.screenPos("b",foe.x,foe.y,.2));
-    this.coach(me.hp<hpMe?"¡Te dio! Por eso hay que moverse tras disparar. Su disparo deja huella roja: ¡contraataca ahí!":"¡Disparó donde estabas! Pero su disparo deja huella roja en su isla: ¡contraataca ahí!");
-    const hp1=foe.hp;
-    if(!await until(()=>{fuel(H.cost);return foe.hp<hp1;}))return;
+    /* 4. el entrenamiento acaba aquí: antes seguían «escapa» y «contraataca» y se iba la mitad. Eso se enseña con pistas en la primera partida de verdad */
     /* 6. solo */
     this.unpoint();EV.add("tut",{s:"free1"});R.tutFreeze=false;
-    this.coach("¡Genial! Ahora remátalo tú solo. Moverte y disparar gasta energía 💧, que se recarga sola.");
+    this.coach("¡Tocado! Le queda 1 vida: remátalo tú solo. Ahora ya no sabes dónde está… ¡busca su huella!");
     B.passiveUntil=R.now+3;B.dodge=.25;
     setTimeout(()=>{if(ok())this.clear();},5500);
     this.hint(ok,until,foe,8000);
@@ -6369,6 +6352,29 @@ const TUT={
     B.passiveUntil=R.now+3;B.dodge=.25;
     setTimeout(()=>{if(ok())this.clear();},5500);
     this.hint(ok,until,R.heroes.b,10000);
+  },
+  /* primera partida de verdad: lo que antes se enseñaba con el juego parado (escapar, contraatacar, el amago)
+     sale ahora como pistas cortas en el momento justo, sin pausas. Cada una, una sola vez */
+  live(){
+    this.halt();const {ok,until}=this.waiter(),me=R.heroes.p,tk=this.run;let busy=0;
+    const say=(t,ms)=>{this.coach(t);if(this.box)this.box.classList.add("up");const b=this.box;setTimeout(()=>{if(this.run===tk&&this.box===b){this.clear();}},ms);};
+    const mine=()=>R.marks.p.filter(m=>m.t==="huella"&&!m.decoy).length,his=()=>R.marks.b.filter(m=>m.t==="huella");
+    (async()=>{if(!await until(()=>R.now>=AMAGO.HIDE_T))return;say(TT("Ahora va en serio: el rival también te busca. ¡Encuéntralo antes de que te encuentre!"),3500);})();
+    /* tras tu primer disparo: escapa */
+    (async()=>{if(!await until(()=>mine()>0&&!busy))return;busy=1;EV.add("tut",{s:"escape"});
+      say(TT("Al disparar dejas una huella 👣 y el rival ve desde dónde. ¡Muévete!"),4000);await sleep(4000);busy=0;})();
+    /* tras su primer disparo: contraataca en su huella */
+    (async()=>{if(!await until(()=>his().length>0&&!busy))return;busy=1;const m=his().pop();EV.add("tut",{s:"counter"});
+      this.point(()=>B3.screenPos("b",m.x,m.y,.2));say(TT("Su disparo dejó una huella roja en su isla: ¡contraataca ahí!"),5000);
+      const n0=R.projs.filter(p=>p.o==="p").length,t0=Date.now();await until(()=>R.projs.filter(p=>p.o==="p").length>n0||Date.now()-t0>5000);
+      if(this.run===tk)this.unpoint();busy=0;})();
+    /* el amago, cuando ya sabe disparar y tiene energía */
+    (async()=>{if(!$("#amagob"))return;
+      if(!await until(()=>!busy&&R.now>=16&&R.elx.p>=AMAGO.decoyCost(me)+1))return;busy=1;EV.add("tut",{s:"amago"});
+      this.point(()=>G.decoyArm?null:this.el("#amagob"));say(TT("Truco: el AMAGO 🎭 deja una huella falsa en tu isla para que el rival dispare donde no estás. ¡Pruébalo!"),7000);
+      const t0=Date.now();let armed=false;
+      await until(()=>{if(G.decoyArm&&!armed){armed=true;this.coach(TT("Ahora toca una casilla de tu isla, lejos de ti."));}return R.marks.p.some(m=>m.decoy)||Date.now()-t0>8000;});
+      if(this.run===tk){this.unpoint();if(R.marks.p.some(m=>m.decoy))say(TT("¡Hecho! Úsalo cuando te tengan localizado."),2500);else this.clear();}busy=0;})();
   },
   /* en el inicio, tras el nombre: abrir el primer cofre y luego JUGAR */
   async home(){
@@ -6518,12 +6524,12 @@ async function roundBanner(w){
   else await banner("¡EMPATE!","Nadie suma estrella","blue",1400);
 }
 async function endRound(w){
-  if(G.tut)TUT.halt();
+  if(G.tut||G.short)TUT.halt();
   const recs=statRound(w);
   renderLive();EV.add("round_end",{win:w==="p",draw:!w,dur:Math.round(R.now*10)/10,hero:R.heroes.p.type,opp:R.heroes.b.type,n:G.round,mode:"bot",tut:!!G.tutorial});
   const b=R.heroes.b;await revealFoe(b.x,b.y,b.type,w);
   if(G.camp)return G.camp.run?endRun(w):G.camp.daily?endDaily(w):endCamp(w);
-  const ko=R.heroes.p.hp<=0||R.heroes.b.hp<=0,need=G.short?1:2,decisive=w&&(G.score[w]+1>=need||G.round>=5);
+  const ko=R.heroes.p.hp<=0||R.heroes.b.hp<=0,need=G.short||G.tut?1:2,decisive=w&&(G.score[w]+1>=need||G.round>=5);
   if(ko&&decisive&&!G.tutorial){REC.clip=null;G.hl=w==="p"&&R.heroes.b.hp<=0?hlRate():null;await playReplay(w,G.hl);await hlKeep(G.hl);}
   if(w)G.score[w]++;
   G.used.p.push(R.heroes.p.type);G.used.b.push(R.heroes.b.type);
@@ -6611,6 +6617,10 @@ async function endMatch(){
     if(r.w+r.l>=2){const over=win&&led&&r.w>r.l;
       rivRow=`<div class="erow pnl ${over?"goalrow":""}">${ico("swords")}<span>${over?`<em>${TT("¡Has adelantado a")} ${esc(n)}!</em>`:esc(n)+": "}${rivLine(n)}</span></div>`;}
     save();}
+  /* fin del entrenamiento: la mitad se iba en la pantalla de premios con el botón «¡A por la primera partida!».
+     Ahora la partida de verdad empieza sola; el cofre espera en Inicio y el nombre automático se cambia en Ajustes */
+  if(G.tut){save();await banner(TT("¡ENTRENAMIENTO SUPERADO!"),TT("Ahora, un rival de verdad"),"gold",1500);
+    EV.add("tut",{s:"autoplay"});G=null;S.mode="bot";save();startMatch();return;}
   const kNow=gotChest?KEYS_PER_CHEST:S.keys;
   endScreen(win,draw,`
     ${(()=>{const hc=claimable().find(m=>m.r==="hero");return hc?`<button class="endchest feat gold shine top" data-a="claimnow"><span class="ehero">${heroArt(hc.id)}</span><span><b class="out">🎁 ${TT("¡Nuevo héroe!")} ${esc(HEROES[hc.id].n)}</b><small>${TT("Ganado en el camino de trofeos")}</small></span><span class="gbtn green sm">${TT("RECÓGELO")}</span></button>`:"";})()}
