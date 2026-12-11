@@ -37,6 +37,12 @@
   /* el juego (dentro del marco) espera esta promesa para usar el SDK */
   window.CG_READY = (async () => { try { await window.CrazyGames.SDK.init(); return window.CrazyGames.SDK; } catch (e) { console.warn("CrazyGames SDK", e); return null; } })();
   f.addEventListener("load", () => { try { f.contentWindow.focus(); } catch (e) {} });
+  /* si el foco se queda en este envoltorio (clic en el margen), las teclas (WASD, flechas, E, Q) se pasan al juego */
+  for (const t of ["keydown", "keyup"]) addEventListener(t, e => {
+    try { const d = f.contentDocument; if (!d) return; f.contentWindow.focus();
+      d.dispatchEvent(new KeyboardEvent(t, { key: e.key, code: e.code, repeat: e.repeat, bubbles: true, cancelable: true }));
+      if (/^(Arrow|\s)/.test(e.key)) e.preventDefault(); } catch (err) {}
+  });
 </script>
 </body>
 </html>

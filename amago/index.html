@@ -3492,11 +3492,12 @@ function glbHero(id){
 /* ---- héroes 2D: la ilustración como una figura de cartón que siempre mira a la cámara ---- */
 const SPRITE_LIST=["flecha","brasa","sombra","ojo","truco","muro","rayo","bum","mina","salto","savia","eco","mira","pinza","nieve","tinta","chispa","raiz","coraza","brillo","mimo","cuerno","globo","topo","arana","coloso","rey","reina"],SPRITES={},SPRITE_H={reina:1.25,rey:1.35,topo:1.3,arana:1.25,coloso:1.5,flecha:1.12,brasa:1.05,sombra:1,ojo:1,truco:1.02,muro:1.22,rayo:1.1,bum:.95,mina:1.02,salto:.95,savia:1.05,eco:1.05,mira:1.05,pinza:1,nieve:1,tinta:1,chispa:1,raiz:1.12,coraza:1,brillo:.95,mimo:1,cuerno:1.12,globo:.9};
 const SKIN_LIST=["brasa_glacial","muro_magma","sombra_carmesi","truco_artico","ojo_nevado","bum_navidad","flecha_elfa","rayo_reno"];
-function loadSprites(eq=SKIN_LIST){
+function loadSprites(eq=SKIN_LIST,only){
   const L=new T.TextureLoader();
   const one=(dir,id)=>new Promise(res=>L.load(BASE+dir+"/"+id+".webp",t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;SPRITES[id]=t;res();},undefined,e=>{console.warn("Sin sprite",id,e);res();}));
   /* los héroes ocultos (aún no lanzados) no se descargan */
-  const live=SPRITE_LIST.filter(id=>!(AMAGO.HEROES[id]&&AMAGO.HEROES[id].live===false)||window.AMAGO_DEV_HEROES);
+  const live=SPRITE_LIST.filter(id=>(!(AMAGO.HEROES[id]&&AMAGO.HEROES[id].live===false)||window.AMAGO_DEV_HEROES)&&(!only||only.includes(id))&&!SPRITES[id]);
+  if(only)return Promise.all(live.map(id=>one("sprites",id)));
   /* aspectos: al arrancar solo los que lleva puestos el jugador; el resto, unos segundos después (la primera carga era de 18 MB) */
   setTimeout(()=>SKIN_LIST.filter(k=>!eq.includes(k)).forEach(k=>one("skins",k)),6000);
   return Promise.all(live.map(id=>one("sprites",id)).concat(SKIN_LIST.filter(k=>eq.includes(k)).map(id=>one("skins",id))));
@@ -3517,9 +3518,9 @@ function loadPr3d(){
 function prMesh(id,h){const d=PR3D[id];if(!d)return null;const geo=d.geo.clone(),bh=d.geo.boundingBox.max.y||1;geo.scale(h/bh,h/bh,h/bh);
   const mat=kkMat(d.tex,null,[1.05,.85,.7]);mat.side=T.DoubleSide;const m=new T.Mesh(geo,mat);m.frustumCulled=false;const g=new T.Group();g.add(m);
   g.traverse(o=>o.layers.enable(KKLAYER));KKSET.add(g);return g;}
-function loadProps(){
+function loadProps(only){
   const L=new T.TextureLoader();
-  return Promise.all(PROP_LIST.map(id=>new Promise(res=>L.load(BASE+"props/"+id+".webp",t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(id==="hierba"||id==="agua"){t.wrapS=t.wrapT=T.RepeatWrapping;}PROPS[id]=t;res();},undefined,e=>{console.warn("Sin ilustración",id,e);res();}))));
+  return Promise.all(PROP_LIST.filter(id=>(!only||only.includes(id))&&!PROPS[id]).map(id=>new Promise(res=>L.load(BASE+"props/"+id+".webp",t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(id==="hierba"||id==="agua"){t.wrapS=t.wrapT=T.RepeatWrapping;}PROPS[id]=t;res();},undefined,e=>{console.warn("Sin ilustración",id,e);res();}))));
 }
 const _pq=new T.Quaternion(),_fw=new T.Vector3();
 /* ---- esqueleto 2D sobre cada ilustración (como Spine): articulaciones en coordenadas de la imagen (0..1, y hacia abajo) ----
@@ -6426,7 +6427,7 @@ const TUT={
 };
 async function vsAndCountdown(tp,tb){
   UI.modal={k:"vs",p:tp,b:tb};renderModal();sfx("banner");
-  await Promise.all([sleep(G.round>1?700:1000),GFX?GFX.ensureAnim([tp,tb]):0]);
+  await Promise.all([sleep(G.round>1?700:1000),GFX?GFX.ensureAnim([tp,tb],G.tut?1500:4000):0]);/* entrenamiento: no se espera más de 1,5 s a las animaciones (sin ellas, el héroe sale con su figura fija) */
   UI.modal=null;renderModal();
   buildArena();renderLive();startLoop();
   if(G.round===1)for(const n of ["3","2","1"]){sfx("tick");await banner(n,"","gold",420);}
@@ -7257,8 +7258,11 @@ function bootGame(){
 /* jugador nuevo: va directo al entrenamiento (Flecha contra Brasa, en 3D), así que los modelos de la portada (2 MB) y los de KayKit
    no hacen falta para empezar: se bajan justo después. En móvil con 4G son segundos menos de pantalla de carga */
 const NEWP=!S.tutDone&&!S.games&&!INVITE;
-if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{const all=Promise.all([GFX.loadSprites(Object.values(S.equip.skin||{})),GFX.loadH3D([S.fav],Object.values(S.equip.skin||{})),NEWP?0:GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW&&!NEWP?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k),arenaOf(S.tro).a.k!=="pradera"?GFX.loadPr3d():0]);let booted=false,late=false;
-  if(NEWP)all.then(()=>setTimeout(()=>{try{GFX.loadKK();if(SHOW)SHOW.preload(S.fav);}catch(e){}},1500));
+if(GFX){app.innerHTML=`<div class="mbg"></div><div class="loading"><div class="logo2">AMAGO</div><div class="lbar"><u></u></div><p class="sub">Preparando la arena…</p></div>`;{/* jugador nuevo: solo lo que pide el entrenamiento (Flecha contra Brasa en la Pradera). Antes eran 7,6 MB y en móvil con 4G
+     tardaba 13 s en poder jugar; el escenario 3D (2,5 MB) no frena el arranque: si no ha llegado, la primera ronda usa las islas dibujadas */
+  const all=NEWP?Promise.all([GFX.loadSprites([],["flecha","brasa"]),GFX.loadH3D([S.fav],[]),GFX.loadProps(["arbol","pino","rocas","puente","bandera_azul","bandera_roja","hierba","agua"])]).then(()=>Promise.race([GFX.loadArena("pradera"),sleep(1000)]))
+   :Promise.all([GFX.loadSprites(Object.values(S.equip.skin||{})),GFX.loadH3D([S.fav],Object.values(S.equip.skin||{})),GFX.loadKK(),GFX.loadAnim3d([S.fav]),SHOW?SHOW.preload(S.fav):0,GFX.loadProps(),GFX.loadArena(arenaOf(S.tro).a.k),arenaOf(S.tro).a.k!=="pradera"?GFX.loadPr3d():0]);let booted=false,late=false;
+  if(NEWP)all.then(()=>{GFX.loadAnim3d(["flecha","brasa"]);setTimeout(()=>{try{GFX.loadSprites(Object.values(S.equip.skin||{}));GFX.loadProps();GFX.loadKK();if(SHOW)SHOW.preload(S.fav);}catch(e){}},2500);});
   /* los decorados 3D de las arenas de lava y oro (8 MB) no hacen falta en la Pradera: se bajan después, sin frenar la primera partida */
   if(arenaOf(S.tro).a.k==="pradera")all.then(()=>setTimeout(()=>GFX.loadPr3d(),8000));
   Promise.race([all,new Promise(r=>setTimeout(()=>{late=true;r();},15000))]).then(()=>{booted=true;bootGame();});
