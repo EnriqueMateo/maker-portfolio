@@ -1853,6 +1853,36 @@ html.ui3 .stile.num .ts{color:#c3ccf5!important}
   html.ui3 #app.game .g3hud .hearts i{font-size:14px!important}
   html.ui3 #app.game .g3hud .tbox{min-width:66px}html.ui3 #app.game .g3hud .tbox .t{font-size:17px;padding:3px 8px 4px}
 }
+/* móvil bajo en vertical: barra de abajo más compacta para dejar sitio a las islas */
+html.sport .gbottom{gap:6px!important;padding-top:8px!important}
+html.sport .gbottom .acts.v2 .ab{min-height:52px!important;padding:3px 6px!important}
+html.sport .gbottom .ebar .elxn{width:38px!important;height:38px;font-size:21px!important}
+html.sport .tcoach.ingame .cface{width:46px;height:46px}html.sport .tcoach.ingame p{font-size:14px}html.sport .tcoach.ingame{padding:7px 10px}
+/* móvil girado, pantalla de inicio: los botones laterales van a los bordes de la pantalla y el héroe encoge, para que JUGAR quepa encima del menú */
+html.sland #app.home{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;gap:4px!important}
+html.sland .hstage{min-height:0!important;flex:1 1 0!important}
+html.sland .sidecol{position:fixed!important;top:calc(66px + env(safe-area-inset-top,0px))!important;gap:4px!important}
+html.sland .sidecol.l{left:calc(8px + env(safe-area-inset-left,0px))!important}html.sland .sidecol.r{right:calc(8px + env(safe-area-inset-right,0px))!important}
+html.sland .hplate{margin-bottom:0!important}
+html.sland .playrow2{margin-top:4px!important}html.sland .gbtn.play2{font-size:26px!important;padding:6px 14px 10px!important}
+/* móvil girado, pantalla final: sin el héroe grande, para que se vean los premios y la meta del próximo héroe */
+html.sland .endstage{display:none}
+html.sland .endt2{font-size:34px!important;margin-top:6px!important}html.sland .endscore{font-size:22px;margin:0}html.sland .endscore small{display:inline;margin-left:8px}
+html.sland .chips .chip{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}html.sland .chips .chip .ico{width:30px!important;height:30px!important}
+/* móvil girado (apaisado y bajo): botones en una columna a la derecha, el entrenador en otra a la izquierda y las islas en medio, grandes */
+html.sland .g3hud{max-width:none;padding-top:calc(4px + env(safe-area-inset-top,0px))}
+html.sland .g3 .status{top:calc(58px + env(safe-area-inset-top,0px))}
+html.sland .g3 .status span{font-size:13px!important}
+html.sland .gbottom{left:auto;right:0;width:min(226px,29vw);max-width:none;margin:0;gap:6px!important;padding:8px calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) 8px!important;background:linear-gradient(90deg,transparent,rgba(11,10,31,.45) 30%)!important}
+html.sland .gbottom .acts.v2{flex-direction:column!important;flex-wrap:nowrap!important;gap:6px!important}
+html.sland .gbottom .acts.v2 .ab{flex:none!important;min-height:40px!important;padding:3px 6px!important}
+html.sland .gbottom .acts.v2 .asub{font-size:9.5px}
+html.sland .gbottom .ebar{margin-left:14px}html.sland .gbottom .ebar .elbl{display:none}
+html.sland .gbottom .ebar .elxn{width:36px!important;height:36px;font-size:20px!important}
+html.sland .g3 .ultib{left:-84px;bottom:8px;width:66px;height:66px}
+html.sland .tcoach.ingame,html.sland .tcoach.ingame.up{left:auto!important;right:calc(8px + env(safe-area-inset-right,0px))!important;top:auto!important;bottom:calc(var(--gbh,220px) + 4px)!important;transform:none!important;width:calc(min(226px,29vw) - 8px)!important;max-height:calc(100% - var(--gbh,220px) - 62px);overflow:hidden;padding:5px 8px!important;gap:0!important;border-radius:14px}
+html.sland .tcoach.ingame .cface{display:none}
+html.sland .tcoach.ingame p{font-size:12.5px;line-height:1.2}html.sland .tcoach.ingame small{font-size:10.5px}
 @media (max-height:640px){
   html.ui3 .sidecol{gap:4px;top:4px}
   html.ui3 .sbtn{width:56px}html.ui3 .sbtn .sq{width:44px;height:44px}html.ui3 .sbtn .sq img{width:34px;height:34px}html.ui3 .sbtn .cmico{font-size:28px}
@@ -2895,12 +2925,17 @@ async function accLogout(){
    no necesitan permiso. Cada paso cuenta como mucho una vez por visita. Lo detallado (EV) sigue siendo con permiso */
 const CNT={done:new Set(),
   dev(){try{return matchMedia("(pointer:fine)").matches?"pc":"mov";}catch(e){return "mov";}},
+  ori(){return innerWidth>innerHeight?"land":"port";},
+  /* dónde estaba al irse (para saber en qué punto se pierde la gente): pantalla, y en partida el tipo y la ronda */
+  where(){try{const sc=String(UI.screen||"x").replace(/[^a-z0-9]/gi,"").slice(0,8).toLowerCase();
+    if(sc!=="game"||!G)return sc;return (G.tut?"tut":G.welcome?"wel":G.camp&&G.camp.run?"run":G.camp?"camp":G.online?"onl":"bot")+"_r"+Math.min(9,G.round||0);}catch(e){return "x";}},
+  exit(){if(this.done.has("exit"))return;this.hit("exit",{w:this.where(),m:Math.floor((this.vis||0)/60e3),g:S?Math.min(999,S.games||0):0,o:this.ori()});},
   hit(s,x){if(!ONLINE_OK||typeof APIU==="undefined"||this.done.has(s))return;this.done.add(s);
     const body=JSON.stringify(Object.assign({s,p:PORTAL||(window.AMAGO_APP?"app":"web"),dv:this.dev()},x||{}));
     try{if(navigator.sendBeacon)navigator.sendBeacon(APIU+"cnt",new Blob([body],{type:"application/json"}));
       else fetch(APIU+"cnt",{method:"POST",headers:{"content-type":"application/json"},body,keepalive:true}).catch(()=>{});}catch(e){}},
   ev(k,d){try{
-    if(k==="app_open")this.hit("open",{ms:d&&d.ms,nw:d&&!d.games?1:0});
+    if(k==="app_open")this.hit("open",{ms:d&&d.ms,nw:d&&!d.games?1:0,o:this.ori()});
     else if(k==="tut"&&d&&d.s)this.hit("tut_"+d.s);
     else if(k==="round_start"&&!(d&&d.tut)){this.hit("round");if(d&&d.n>=2)this.hit("r2");}
     else if(k==="run_start")this.hit("run");else if(k==="run_floor"&&d&&d.win&&d.n>=3){this.hit("run3");if(d.n>=7)this.hit("run7");}else if(k==="run_perk"&&d&&d.n===3)this.hit("run2b");
@@ -2908,8 +2943,11 @@ const CNT={done:new Set(),
     else if(k==="match_end"&&d){const n=d.n>=5?5:d.n>=3?3:d.n;this.hit("match"+n);}
     else if(k==="kb_move")this.hit("kb");}catch(e){}}};
 /* tiempo en el juego (para compararlo con el de CrazyGames): 1, 3 y 6 minutos con la pestaña visible */
-{let vis=0,last=Date.now();setInterval(()=>{const now=Date.now();if(!document.hidden)vis+=now-last;last=now;
-  if(vis>=60e3)CNT.hit("t1");if(vis>=180e3)CNT.hit("t3");if(vis>=360e3)CNT.hit("t6");},5000);}
+{let vis=0,last=Date.now();setInterval(()=>{const now=Date.now();if(!document.hidden)vis+=now-last;last=now;CNT.vis=vis;
+  if(vis>=60e3)CNT.hit("t1");if(vis>=180e3)CNT.hit("t3");if(vis>=360e3)CNT.hit("t6");},5000);
+  /* al irse (cerrar, cambiar de página o de app): una vez por visita */
+  const bye=()=>{const now=Date.now();if(!document.hidden)vis+=now-last;last=now;CNT.vis=vis;CNT.exit();};
+  addEventListener("pagehide",bye);document.addEventListener("visibilitychange",()=>{if(document.hidden)bye();});}
 const EV={q:[],
   /* estadísticas con permiso: hasta que el jugador dice que sí se guardan aquí sin enviarse (si dice que no, se borran) */
   add(k,d){CNT.ev(k,d);if(S&&(S.noStats||S.statsOk===0))return;this.q.push(d?{k,t:Date.now(),d}:{k,t:Date.now()});if(this.q.length>200)this.q.splice(0,this.q.length-200);if(this.q.length>=30)this.flush();},
@@ -4333,24 +4371,35 @@ function build(canvasEl,R,k){
   window.addEventListener("resize",resize);
 }
 let LAND=false;
+function slandSet(){try{const h=document.documentElement.classList;h.toggle("sland",innerHeight<=520&&innerWidth/innerHeight>=1.45);h.toggle("sport",innerHeight<=740&&innerWidth<innerHeight);}catch(e){}}
+slandSet();addEventListener("resize",slandSet);
 function fitCamera(aspect){
   /* pantalla apaisada (ordenador): las dos islas una al lado de la otra (la tuya a la izquierda) y el tablero mucho más grande */
   LAND=aspect>1.25;
-  const dir=LAND?V(.7,1,0).normalize():V(0,1,.64).normalize(),tgt=LAND?V(.35,0,0):V(0,0,-.3);camTgt=tgt;
+  /* móvil bajo en vertical: cámara más desde arriba, para que la isla roja no salga diminuta (casillas para el dedo) */
+  const sp=!LAND&&document.documentElement.classList.contains("sport");
+  const dir=LAND?V(.7,1,0).normalize():V(0,1,sp?.36:.64).normalize(),tgt=LAND?V(.35,0,0):V(0,0,-.3);camTgt=tgt;
   const corners=[V(-2.68,0,-5.6),V(2.68,0,-5.6),V(-2.68,0,5.6),V(2.68,0,5.6),V(-2.68,.9,-5.6),V(2.68,.9,-5.6)];
   /* hueco libre de verdad: entre el aviso de arriba y la barra de abajo (se mide en pantalla) */
-  let yt=.79,yb=-.6;
+  let yt=.79,yb=-.6,xl=-.985,xr=.985;
   try{const cr=canvas.getBoundingClientRect(),st=document.querySelector(".g3 .status"),gb=document.querySelector(".gbottom");
-    if(cr.height>0&&st&&gb){const top=st.getBoundingClientRect().bottom+4,bot=gb.getBoundingClientRect().top+6;
-      yt=Math.min(.9,1-2*(top-cr.top)/cr.height);yb=Math.max(-.9,1-2*(bot-cr.top)/cr.height);}}catch(e){}
+    if(cr.height>0&&st&&gb){const top=st.getBoundingClientRect().bottom+4,g=gb.getBoundingClientRect(),bot=g.top+6;
+      yt=Math.min(.9,1-2*(top-cr.top)/cr.height);yb=Math.max(-.9,1-2*(bot-cr.top)/cr.height);
+      /* móvil girado: botones y entrenador en una columna a la derecha; la vista se corre a la izquierda para que las
+         islas llenen todo el resto (casillas más grandes para el dedo) */
+      if(document.documentElement.classList.contains("sland")&&cr.width>0){const side=Math.max(0,cr.right-g.left+4),w=cr.width,h=cr.height;
+        document.documentElement.style.setProperty("--gbh",Math.round(g.height)+"px");
+        cam.aspect=(w+side)/h;cam.setViewOffset(w+side,h,side,0,w,h);xr=1-2*side/w;yb=-.96;}
+      else if(cam.view&&cam.view.enabled){cam.clearViewOffset();cam.aspect=aspect;}}}catch(e){}
   let d=8;
   for(;d<60;d+=.25){cam.position.copy(tgt).addScaledVector(dir,d);cam.lookAt(tgt);cam.updateMatrixWorld();cam.updateProjectionMatrix();
     /* hueco libre entre el marcador de arriba y la barra de energía de abajo: los tableros lo llenan */
-    if(corners.every(c=>{const p=c.clone().project(cam);return Math.abs(p.x)<.985&&p.y<yt&&p.y>yb;}))break;}
+    if(corners.every(c=>{const p=c.clone().project(cam);return p.x>xl&&p.x<xr&&p.y<yt&&p.y>yb;}))break;}
   camBase=cam.position.clone();
   if(scene&&scene.fog){scene.fog.near=d+12;scene.fog.far=d+40;}
 }
 function resize(){
+  slandSet();
   if(!rnd3||!canvas)return;
   const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
   rnd3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fitCamera(cam.aspect);
@@ -6215,7 +6264,7 @@ function showPick(){if(GFX)GFX.loadArena(curArena());
     ${G.online&&G.oppReady&&!wait?`<p class="slogan">✅ ${esc(G.opp.name)} ya ha elegido</p>`:""}`;
   /* rondas 2+ contra la máquina: empieza sola en 4 s con el héroe elegido (tocar otro héroe la para) */
   clearInterval(UI.autoPick);
-  if(!G.online&&!G.camp&&(G.round>1||G.welcome||G.quick)&&!G.pickHold){const tk=G.round,b0=$(".fightbtn"),lab=b0?b0.textContent:"";let n=G.welcome?3:4;
+  if(!G.online&&!G.camp&&(G.round>1||G.welcome||G.quick)&&!G.pickHold){const tk=G.round,b0=$(".fightbtn"),lab=b0?b0.textContent:"";let n=G.welcome?2:3;
     if(b0)b0.innerHTML=lab+' <small class="autoc">'+n+'</small>';
     UI.autoPick=setInterval(()=>{const b=$(".fightbtn");if(UI.screen!=="pick"||!G||G.round!==tk||G.pickHold||!b||UI.modal){clearInterval(UI.autoPick);return;}
       n--;if(n<=0){clearInterval(UI.autoPick);b.click();}else{const c=b.querySelector(".autoc");if(c)c.textContent=n;}},1000);}
@@ -6241,7 +6290,7 @@ async function startRound(){
   if(G.camp&&G.camp.daily){await sleep(500);if(R&&!R.over)banner("📅 "+TT(campLv().n).toUpperCase(),TT(campLv().d),"blue",2200);return;}
   if(G.camp){if(campLv().boss){await sleep(650);if(R&&!R.over){sfx("roar");B3.shake(.35);}if(R&&!R.over)bossBanner(campLv().foe,"👑 "+TT(campLv().n).toUpperCase(),TT(campLv().intro),2300);}return;}
   if(G.tut)TUT.go();
-  else if(G.welcome&&G.round===1)TUT.live();
+  else if(G.welcome&&G.round<=2)TUT.live();
   else if(G.welcome&&wLoan(tp)){toast("wl"+tp,"🎁 <b>"+esc(HEROES[tp].n)+"</b>: "+TT("héroe de prueba. ¡Mira qué hace su ataque!"));}
   else if(G.tutorial&&G.round===1){toast("tut1","🫣 Tu héroe está escondido en tu isla <b>verde</b>. El rival, en la <b>roja</b>: ¡adivina dónde y dispárale!");tutHand();}
   else ctrlTip();
@@ -6394,18 +6443,19 @@ const TUT={
     this.halt();const {ok,until}=this.waiter(),me=R.heroes.p,tk=this.run;let busy=0;
     const say=(t,ms)=>{this.coach(t);if(this.box)this.box.classList.add("up");const b=this.box;setTimeout(()=>{if(this.run===tk&&this.box===b){this.clear();}},ms);};
     const mine=()=>R.marks.p.filter(m=>m.t==="huella"&&!m.decoy).length,his=()=>R.marks.b.filter(m=>m.t==="huella");
-    (async()=>{if(!await until(()=>R.now>=AMAGO.HIDE_T))return;say(TT("Ahora va en serio: el rival también te busca. ¡Encuéntralo antes de que te encuentre!"),3500);})();
+    const r1=G.round===1;
+    if(r1)(async()=>{if(!await until(()=>R.now>=AMAGO.HIDE_T))return;say(TT("Ahora va en serio: el rival también te busca. ¡Encuéntralo antes de que te encuentre!"),3500);})();
     /* tras tu primer disparo: escapa */
-    (async()=>{if(!await until(()=>mine()>0&&!busy))return;busy=1;EV.add("tut",{s:"escape"});
+    if(r1)(async()=>{if(!await until(()=>mine()>0&&!busy))return;busy=1;EV.add("tut",{s:"escape"});
       say(TT("Al disparar dejas una huella 👣 y el rival ve desde dónde. ¡Muévete!"),4000);await sleep(4000);busy=0;})();
     /* tras su primer disparo: contraataca en su huella */
-    (async()=>{if(!await until(()=>his().length>0&&!busy))return;busy=1;const m=his().pop();EV.add("tut",{s:"counter"});
+    if(r1)(async()=>{if(!await until(()=>his().length>0&&!busy))return;busy=1;const m=his().pop();EV.add("tut",{s:"counter"});
       this.point(()=>B3.screenPos("b",m.x,m.y,.2));say(TT("Su disparo dejó una huella roja en su isla: ¡contraataca ahí!"),5000);
       const n0=R.projs.filter(p=>p.o==="p").length,t0=Date.now();await until(()=>R.projs.filter(p=>p.o==="p").length>n0||Date.now()-t0>5000);
       if(this.run===tk)this.unpoint();busy=0;})();
-    /* el amago, cuando ya sabe disparar y tiene energía */
-    (async()=>{if(!$("#amagob"))return;
-      if(!await until(()=>!busy&&R.now>=16&&R.elx.p>=AMAGO.decoyCost(me)+1))return;busy=1;EV.add("tut",{s:"amago"});
+    /* el amago: en la 2.ª ronda (en la 1.ª ya hay bastante que leer), cuando tiene energía */
+    if(G.round>=2)(async()=>{if(!$("#amagob"))return;
+      if(!await until(()=>!busy&&R.now>=AMAGO.HIDE_T+3&&R.elx.p>=AMAGO.decoyCost(me)+1))return;busy=1;EV.add("tut",{s:"amago"});
       this.point(()=>G.decoyArm?null:this.el("#amagob"));say(TT("Truco: el AMAGO 🎭 deja una huella falsa en tu isla para que el rival dispare donde no estás. ¡Pruébalo!"),7000);
       const t0=Date.now();let armed=false;
       await until(()=>{if(G.decoyArm&&!armed){armed=true;this.coach(TT("Ahora toca una casilla de tu isla, lejos de ti."));}return R.marks.p.some(m=>m.decoy)||Date.now()-t0>8000;});

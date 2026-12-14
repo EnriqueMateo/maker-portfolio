@@ -87,7 +87,17 @@ async function statsPage(store) {
   const loadMed = loads.length ? (loads[loads.length >> 1] / 1000).toFixed(1) + " s" : "–";
   const cdays = [];
   for (let i = 6; i >= 0; i--) { const d = today - i; const de = cev.filter((e) => day(e.t) === d); const c = (k) => de.filter((e) => e.k === "c_" + k).length; cdays.push([new Date(d * DAY).toISOString().slice(5, 10), c("open"), c("tut_shoot"), c("round"), c("match1"), c("t3"), c("t6")]); }
-  const anon = `<h2>Embudo anónimo · últimos 7 días</h2><p class="n">Contadores sin identificador (cada paso cuenta una vez por visita). Carga mediana hasta poder jugar: ${loadMed}</p>
+  // dónde se van (último sitio en el que estaban al cerrar) y a qué minuto
+  const ex = cev.filter((e) => e.k === "c_exit" && e.d);
+  const exW = Object.create(null);
+  for (const e of ex) { const w = e.d.w || "x"; const r = (exW[w] = exW[w] || { n: 0, pc: 0, mov: 0, land: 0, m: [] }); r.n++; r[e.d.dv === "pc" ? "pc" : "mov"]++; if (e.d.o === "land" && e.d.dv !== "pc") r.land++; r.m.push(e.d.m || 0); }
+  const medM = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  const exMin = [0, 1, 2, 3, 5, 10].map((lo, i, A) => { const hi = A[i + 1] ?? 1e9; return [hi === 1e9 ? `${lo}+ min` : lo + 1 === hi ? `${lo} min` : `${lo}–${hi - 1} min`, ex.filter((e) => (e.d.m || 0) >= lo && (e.d.m || 0) < hi).length]; });
+  const opens = cev.filter((e) => e.k === "c_open" && e.d && e.d.dv !== "pc");
+  const exits = `<h2>Dónde se van · últimos 7 días</h2><p class="n">Lo último que tenían en pantalla al cerrar (una vez por visita). tut = entrenamiento, wel = partida de bienvenida, bot = partida contra la máquina, _rN = ronda. Móviles en horizontal al abrir: ${opens.filter((e) => e.d.o === "land").length} de ${opens.length}</p>
+<table>${rw(["Dónde", "Total", "🖥️", "📱", "📱 girado", "Minuto mediano"])}${Object.entries(exW).sort((a, b) => b[1].n - a[1].n).map(([w, r]) => rw([w, r.n, r.pc, r.mov, r.land, medM(r.m)])).join("")}</table>
+<table>${rw(["Tiempo jugado al irse", "Visitas"])}${exMin.map(rw).join("")}</table>`;
+  const anon = exits + `<h2>Embudo anónimo · últimos 7 días</h2><p class="n">Contadores sin identificador (cada paso cuenta una vez por visita). Carga mediana hasta poder jugar: ${loadMed}</p>
 <table>${rw(["Paso", "Todos", "🖥️ ordenador", "📱 móvil", ...portals])}${steps.map(([k, n]) => rw([n, cnt(k), cdv(k, "pc"), cdv(k, "mov"), ...portals.map((p) => cnt(k, p))])).join("")}</table>
 <h2>Anónimo por día</h2><table>${rw(["Día", "Abren", "Disparan (entr.)", "Partida real", "1 partida", "3 min", "6 min"])}${cdays.map(rw).join("")}</table>`;
   const row = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
