@@ -48,8 +48,19 @@ Consejo: en Railway puedes cambiar gratis la dirección por una más corta (Sett
 - No piden exclusiva. Admiten juegos hechos con ayuda de IA, pero hay que rellenar su declaración de IA con la verdad.
 - Para registrarse hay que tener 18 años.
 - **Fecha:** las fichas creadas en el portal antes del 1 de enero de 2027 se pueden retirar cuando se quiera; las posteriores comprometen a 12 meses.
-- Piden un vídeo horizontal de 15 s o más (vale `lanzamiento/crazygames/landscape.mp4`) e imágenes con medidas exactas: 760×570, 1280×720, 1920×1080 y 1080×1920, sin direcciones web.
-- Su SDK es obligatorio. Ya está preparado: se construye con `Y8_APP_ID=<App ID de la ficha> AMAGO_SERVER=… node app/scripts/build-portal.js y8`. El App ID sale al abrir la ficha del juego en su portal. Sin él, el .zip no lleva el SDK y no vale para enviar.
+- Piden un vídeo horizontal de 15 s o más, **de partida continua, sin cortes ni rótulos** (se graba con `creativos/video/partida_continua.py`; los de CrazyGames no valen) e imágenes con medidas exactas: 760×570, 1280×720, 1920×1080 y 1080×1920, sin direcciones web.
+- Su SDK es obligatorio. Ya está preparado: se construye con `Y8_APP_ID=<App ID de la ficha> AMAGO_SERVER=… node app/scripts/build-portal.js y8`. El App ID de AMAGO es `6b26bd1d42fe753a48755fb5` (va dentro del juego, no es secreto; ficha: developer.y8.com/games/amago/edit). Sin él, el .zip no lleva el SDK y no vale para enviar.
 - Exigen que el juego se pare y se calle al perder el foco (no solo al cambiar de pestaña): hecho en `Y8P` (index.html), solo en su portal.
 - El estudio pasa primero por su aprobación («Waiting for Approval»). Si rechazan el juego, hay que esperar cada vez más para reenviarlo (6 h, 12 h, 24 h, 2 días, 5 días): enviar solo cuando esté todo probado.
 - Los textos de la ficha están en `lanzamiento/y8/ficha.md`.
+
+## Pruebas con jugadores reales y sitios que quedan (leído el 19-12-2026)
+
+| Sitio | Qué da | Condiciones | Estado |
+|---|---|---|---|
+| **Poki, pruebas** ([guía](https://developers.poki.com/guide/playtesting)) | 10 grabaciones de jugadores reales por ronda, con botones pulsados, duración, país y dispositivo. Después, prueba con 500 jugadores: se pasa con más de 3 min de media y un 25 % de partidas de más de 3 min | Gratis, sin límite de rondas. Exclusiva web solo si se publica con ellos. No dicen nada de IA | Enrique pide acceso |
+| **itch.io, Playtest & Feedback Exchange** ([nº 12](https://itch.io/jam/playtest-feedback-exchange-jam-12), hasta el 1-2-2027) | Comentarios de otros creadores | Hay que probar y comentar 3 juegos de otros. No aclara si entran los juegos hechos con ayuda de IA: preguntar antes | Enrique |
+| **GamePix** ([normas](https://partners.gamepix.com/guidelines/submission)) | Portal con muchos sitios asociados | Sin exclusiva si se marca «Allow Distribution». Admite juegos sin su SDK y con multijugador propio. Prohíbe estadísticas externas: habría que quitar las nuestras | Estudiar |
+| **Playgama** ([requisitos](https://wiki.playgama.com/playgama/game-requirements/content-requirements)) | Revisión con consejos en 24 h y estadísticas | Su SDK. No admiten juegos 100 % IA sin retoque humano | Estudiar |
+| **Lagged** (lagged.dev) | Portal grande | Obliga a poner anuncios en el juego | Descartado mientras no haya anuncios |
+| **Newgrounds** | Votos de la comunidad | No admite juegos generados con IA | Descartado |

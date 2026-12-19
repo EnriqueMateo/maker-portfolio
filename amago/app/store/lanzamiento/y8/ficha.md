@@ -31,7 +31,7 @@ Tap your island to move. Tap the red island to shoot. Tap the purple button to f
 
 ## Archivos
 - Juego: `app/portal/amago-web-y8.zip`, construido con `Y8_APP_ID` (ver `portales-web.md`). Pesa 90 MB: lo arrastra Enrique.
-- Vídeo: `video_1920x1080.mp4`
+- Vídeo: `video_1920x1080.mp4` (partida continua, sin cortes: es lo que exigen)
 - Standard screenshot 760×570: `captura1…5_760x570.png` · Widescreen 1280×720: `captura1…5_1280x720.png`
 - Landscape promo 1920×1080: `promo1…3_1920x1080.png` · Portrait promo 1080×1920: `promo1…3_1080x1920.png`
 - Game card 760×570: `ficha_760x570.png`
