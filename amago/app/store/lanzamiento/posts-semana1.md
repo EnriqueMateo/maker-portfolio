@@ -1,6 +1,6 @@
 # Lanzamiento · semana 1 (textos listos)
 
-Enlace del juego en el navegador: https://www.crazygames.com/game/amago (en r/WebGames va como enlace del post; en los perfiles de TikTok/Shorts/Reels, este mismo)
+Enlace del juego en el navegador: https://enriquemateo.itch.io/amago (en r/WebGames va como enlace del post; en los perfiles de TikTok/Shorts/Reels, este mismo)
 Contacto público: flashfit874@gmail.com
 
 Normas: un post por día y por sitio, sin cuentas falsas ni votos pedidos; se contesta a cada comentario.
@@ -34,7 +34,7 @@ What I'd like feedback on:
 2. Does any hero feel too strong?
 3. Would you play a second match? Why / why not?
 
-Browser: https://www.crazygames.com/game/amago
+Browser: https://enriquemateo.itch.io/amago
 Free, no ads.
 
 ---
@@ -60,4 +60,4 @@ Hola! Llevo meses haciendo un juego pequeño: un duelo 1 contra 1 en el que no v
 
 Busco gente que lo pruebe y me diga qué no se entiende o qué le parece injusto. Lo arreglo cada día.
 
-https://www.crazygames.com/game/amago
+https://enriquemateo.itch.io/amago

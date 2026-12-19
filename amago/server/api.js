@@ -421,7 +421,7 @@ function makeApi(store, opts) {
           if (limited(ip, "cnt", 90)) return json(res, 429, { error: "espera" }), true;
           const st = typeof b.s === "string" ? b.s : "";
           if (!/^(open|exit|round|r2|run|run2b|run3|run7|shot1|kb|t[136]|match[1235]|tut_[a-z0-9]{1,12})$/.test(st)) return json(res, 400, { error: "paso" }), true;
-          const d = { p: /^(crazygames|itch|gamedistribution|web|app|poki)$/.test(b.p) ? b.p : "otro", dv: b.dv === "pc" ? "pc" : "mov" };
+          const d = { p: /^(crazygames|itch|gamedistribution|web|app|poki|y8|yt|dir|prensa)$/.test(b.p) ? b.p : "otro", dv: b.dv === "pc" ? "pc" : "mov" };
           if (st === "open") { const ms = Number(b.ms); if (Number.isFinite(ms) && ms >= 0 && ms < 3e5) d.ms = Math.round(ms); d.nw = b.nw ? 1 : 0; }
           if (st === "open" || st === "exit") d.o = b.o === "land" ? "land" : "port";
           if (st === "exit") {

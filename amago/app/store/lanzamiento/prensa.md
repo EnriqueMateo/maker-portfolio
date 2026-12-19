@@ -1,7 +1,7 @@
 # Prensa, creadores y escaparates · AMAGO
 
 Envío: desde el correo público (flashfit874@gmail.com), nunca el personal. Uno a uno, con el nombre del medio, sin copia a varios.
-Enlaces: juego web https://www.crazygames.com/game/amago · App Store https://apps.apple.com/app/id6821653359 · clips en `clips/`.
+Enlaces: juego web https://enriquemateo.itch.io/amago · App Store https://apps.apple.com/app/id6821653359 · clips en `clips/`.
 Regla: nada de pagar por reseñas. Si alguien pide dinero, se descarta.
 
 ## 1. Escaparates con formulario (los relleno yo en Chrome, sin enviar nada en tu nombre por correo)
@@ -49,7 +49,7 @@ I'm Enrique, a solo developer from Spain. I've just released **AMAGO**, a real-t
 
 - Rounds of about 2 minutes, 18 heroes, online duels and a boss campaign
 - Free, no ads, no energy timers; skins are cosmetic only
-- Play instantly in the browser: https://www.crazygames.com/game/amago
+- Play instantly in the browser: https://enriquemateo.itch.io/amago
 - iPhone: https://apps.apple.com/app/id6821653359
 - 18-second clip: [adjuntar donde_en.mp4]
 
@@ -69,7 +69,7 @@ Soy Enrique, desarrollo juegos yo solo desde España. Acabo de sacar **AMAGO**: 
 
 - Partidas de unos 2 minutos, 18 héroes, duelos online y campaña con jefes
 - Gratis, sin anuncios y sin esperas; los aspectos son solo estéticos
-- Se juega al momento en el navegador: https://www.crazygames.com/game/amago
+- Se juega al momento en el navegador: https://enriquemateo.itch.io/amago
 - En iPhone: https://apps.apple.com/app/id6821653359
 - Clip de 18 segundos: [adjuntar donde_es.mp4]
 

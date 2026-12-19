@@ -2710,8 +2710,8 @@ ICO.fix(document.body);
 document.documentElement.style.setProperty("--ico-lock",ICO.uri("lock"));
 const SERVER=window.AMAGO_SERVER||"";
 /* versión web en portales (itch.io…): botón para llevarse el juego al móvil; en portales que no admiten enlaces a tiendas va apagado */
-const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|gamedistribution|web)$/.test(q||"")?q:"";}catch(e){return "";}})();
-if(PORTAL==="crazygames"||PORTAL==="gamedistribution")window.AMAGO_PORTAL_LINKS=false;
+const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|gamedistribution|web|y8|yt|dir|prensa)$/.test(q||"")?q:"";}catch(e){return "";}})();
+if(PORTAL==="crazygames"||PORTAL==="gamedistribution"||PORTAL==="y8")window.AMAGO_PORTAL_LINKS=false;
 /* GameDistribution (solo en su portal): su envoltorio pone el SDK y los anuncios. Aquí solo se pide un anuncio al volver al menú
    tras una partida: como mucho uno cada 3 partidas y cada 3 minutos, nunca dentro de una partida. En la app y en el resto de webs, nada. */
 const GDAD={on:PORTAL==="gamedistribution",n:0,last:Date.now(),pend:false,

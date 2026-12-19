@@ -36,7 +36,7 @@ window.addEventListener("message",function(e){var d=e.data;if(!d||d.amago!=="gd"
   process.exit(0);
 }
 if (EMBED) {
-  const links0 = P !== "crazygames";
+  const links0 = P !== "crazygames" && P !== "y8";
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, "index.html"), `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AMAGO</title>
 <style>html,body{margin:0;height:100%;background:#1b2a6b;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style></head>
@@ -47,7 +47,7 @@ if (EMBED) {
   process.exit(0);
 }
 for (const d of DIRS) { const f = path.join(SRC, d); if (fs.existsSync(f)) fs.cpSync(f, path.join(OUT, d), { recursive: true }); }
-const links = P !== "crazygames" && P !== "gamedistribution";
+const links = P !== "crazygames" && P !== "gamedistribution" && P !== "y8";
 const boot = `<script>window.AMAGO_SERVER=${JSON.stringify(SERVER)};window.AMAGO_PORTAL=${JSON.stringify(P)};window.AMAGO_PORTAL_LINKS=${links}</script>`;
 fs.writeFileSync(path.join(OUT, "index.html"), fs.readFileSync(path.join(SRC, "index.html"), "utf8").replace(/<head>/i, (m) => m + boot));
 fs.rmSync(ZIP, { force: true });
