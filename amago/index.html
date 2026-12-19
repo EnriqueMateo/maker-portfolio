@@ -6571,7 +6571,7 @@ async function playReplay(winner,hl){
 /* compartir el clip: hoja nativa del móvil (Web Share o el plugin de la app); si no, descarga */
 async function shareClip(c=REC.clip,hl=G&&G.hl){
   if(!c)return;const name=(hl?"amago-jugada.":"amago-repeticion.")+c.ext;
-  const txt=(hl?ICO.strip(TT(hl.lab))+" "+hl.sub+" #AMAGO":LANG==="es"?"¿Dónde estaba? #AMAGO":"Where was it? #AMAGO")+(PUBLIC_BASE&&window.AMAGO_PORTAL_LINKS!==false?" "+PUBLIC_BASE+"/j":"");
+  const txt=(hl?ICO.strip(TT(hl.lab))+" "+hl.sub+" #AMAGO":LANG==="es"?"¿Dónde estaba? #AMAGO":"Where was it? #AMAGO")+(PUBLIC_BASE&&window.AMAGO_PORTAL_LINKS!==false?" "+PUBLIC_BASE+"/j"+(LANG==="es"?"?l=es":""):"");
   try{
     const Cap=window.Capacitor&&window.Capacitor.Plugins;
     if(Cap&&Cap.Filesystem&&Cap.Share){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(c.blob);});
@@ -7243,7 +7243,7 @@ document.addEventListener("click",e=>{
     case "netcreate":sfx("tap");netStart("create");break;
     case "netjoin":{const c=($("#codeinp").value||"").toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==4){UI.modal.err="El código tiene 4 letras.";renderModal();break;}sfx("tap");netStart("join",c);break;}
     case "netcancel":netClose();UI.modal={k:"friends",st:"menu"};renderModal();break;
-    case "sharelink":{const c=UI.modal&&UI.modal.code;if(!c||!PUBLIC_BASE)break;sfx("tap");const url=CG.invite(c)||PUBLIC_BASE+"/s/"+c,txt=TT("¡Te reto a un duelo a ciegas en AMAGO! Entra aquí:")+" "+url;EV.add("invite_share",{});
+    case "sharelink":{const c=UI.modal&&UI.modal.code;if(!c||!PUBLIC_BASE)break;sfx("tap");const url=CG.invite(c)||PUBLIC_BASE+"/s/"+c+(LANG==="es"?"?l=es":""),txt=TT("¡Te reto a un duelo a ciegas en AMAGO! Entra aquí:")+" "+url;EV.add("invite_share",{});
       (async()=>{try{const Cap=window.Capacitor&&window.Capacitor.Plugins;if(Cap&&Cap.Share){await Cap.Share.share({title:"AMAGO",text:txt});return;}if(navigator.share){await navigator.share({title:"AMAGO",text:txt});return;}}catch(e){if(e&&e.name==="AbortError")return;}
         try{await navigator.clipboard.writeText(txt);floatText(innerWidth/2,innerHeight/2,TT("¡Enlace copiado!"),"good");}catch(e){}})();break;}
     case "copycode":{const c=UI.modal.code;try{navigator.clipboard.writeText(c).then(()=>floatText(innerWidth/2,innerHeight/2,"¡Copiado!","good"),()=>{});}catch(err){}break;}

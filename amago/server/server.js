@@ -50,17 +50,19 @@ const E = loadEngine();
 
 // archivos en memoria (y en gzip si es texto): el juego entero son unos MB
 const cache = new Map();
-function serve(req, res, file, type, maxAge) {
-  let c = cache.get(file);
+function serve(req, res, file, type, maxAge, variant, change) {
+  const key = variant ? file + "#" + variant : file;
+  let c = cache.get(key);
   if (!c) {
     if (!fs.existsSync(file)) {
       res.writeHead(404, { "content-type": "text/plain" });
       return res.end("No encontrado");
     }
-    const body = fs.readFileSync(file);
+    let body = fs.readFileSync(file);
+    if (change) body = Buffer.from(change(body.toString("utf8")));
     // los GLB de las arenas (5 MB) se quedan en la mitad con gzip; ETag para no volver a bajar lo que ya está
     c = { body, gz: /text|javascript|json|gltf/.test(type) ? zlib.gzipSync(body) : null, etag: '"' + require("crypto").createHash("sha1").update(body).digest("base64url").slice(0, 16) + '"' };
-    if (process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT) cache.set(file, c);
+    if (process.env.NODE_ENV === "production" || process.env.RAILWAY_ENVIRONMENT) cache.set(key, c);
   }
   const gz = c.gz && /\bgzip\b/.test(req.headers["accept-encoding"] || "");
   if (req.headers["if-none-match"] === c.etag) {
@@ -71,6 +73,24 @@ function serve(req, res, file, type, maxAge) {
   if (gz) h["content-encoding"] = "gzip";
   res.writeHead(200, h);
   res.end(gz ? c.gz : c.body);
+}
+
+/* Vista previa al compartir el enlace (WhatsApp, Discord, buscadores…): imagen, título y descripción.
+   Se añade aquí y no en index.html para que los portales y la app no lleven direcciones de fuera. */
+const SITE = process.env.PUBLIC_URL || "https://maker-portfolio-production-7712.up.railway.app";
+const PREVIEW = {
+  es: { t: "AMAGO · Duelos a ciegas", d: "Nadie ve a nadie. Lee las huellas, adivina dónde se esconde tu rival y dispara primero. Gratis, sin descargar nada.", st: "¡Te reto a un duelo en AMAGO!", sd: "Nadie ve a nadie: lee mis huellas y encuéntrame antes que yo a ti. Toca para entrar en mi sala." },
+  en: { t: "AMAGO · Blind duels", d: "Nobody sees anybody. Read the footprints, guess where your rival is hiding and strike first. Free, nothing to install.", st: "I challenge you to a duel in AMAGO!", sd: "Nobody sees anybody: read my footprints and find me before I find you. Tap to join my room." },
+};
+const langOf = (req) => {
+  const l = (req.url.match(/[?&]l=(es|en)\b/) || [])[1];
+  return l || (/^\s*es\b/i.test(String(req.headers["accept-language"] || "")) ? "es" : "en");
+};
+function serveIndex(req, res) {
+  const lang = langOf(req), room = /[?&]sala=[A-Za-z]{4}\b/.test(req.url), x = PREVIEW[lang], t = room ? x.st : x.t, d = room ? x.sd : x.d;
+  const tags = `<meta name="description" content="${d}"><meta property="og:type" content="website"><meta property="og:site_name" content="AMAGO"><meta property="og:title" content="${t}"><meta property="og:description" content="${d}"><meta property="og:image" content="${SITE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
+  res.setHeader("vary", "accept-language, accept-encoding");
+  return serve(req, res, INDEX, "text/html; charset=utf-8", 0, lang + (room ? "-sala" : ""), (html) => html.replace('<meta charset="utf-8">', (m) => m + "\n" + tags));
 }
 
 /* IP real del cliente: x-real-ip (la pone el proxy de Railway) o el ÚLTIMO valor de x-forwarded-for.
@@ -105,13 +125,15 @@ const server = http.createServer((req, res) => {
   if (url === "/privacy") return serve(req, res, path.join(root, "privacy.html"), "text/html; charset=utf-8", 3600);
   if (url === "/soporte" || url === "/support") return serve(req, res, path.join(root, "soporte.html"), "text/html; charset=utf-8", 3600);
   /* enlaces cortos para compartir: /s/ABCD abre el juego y entra en la sala ABCD; /j lleva a la App Store desde iPhone/iPad y al juego web desde lo demás */
+  const lq = /[?&]l=(es|en)\b/.test(req.url) ? "&l=" + langOf(req) : ""; // idioma de quien invita, para la vista previa
   const inv = url.match(/^\/s\/([A-Za-z]{4})$/);
-  if (inv) { res.writeHead(302, { location: "/?sala=" + inv[1].toUpperCase(), "cache-control": "no-store" }); res.end(); return; }
+  if (inv) { res.writeHead(302, { location: "/?sala=" + inv[1].toUpperCase() + lq, "cache-control": "no-store" }); res.end(); return; }
   if (url === "/j") {
     const ios = /iPhone|iPad|iPod/i.test(String(req.headers["user-agent"] || ""));
-    res.writeHead(302, { location: ios ? "https://apps.apple.com/app/id6821653359" : "/?src=share", "cache-control": "no-store" }); res.end(); return;
+    res.writeHead(302, { location: ios ? "https://apps.apple.com/app/id6821653359" : "/?src=share" + lq, "cache-control": "no-store" }); res.end(); return;
   }
-  if (url === "/" || url === "/index.html") return serve(req, res, INDEX, "text/html; charset=utf-8", 0);
+  if (url === "/og.jpg") return serve(req, res, path.join(__dirname, "og.jpg"), "image/jpeg", 86400);
+  if (url === "/" || url === "/index.html") return serveIndex(req, res);
   res.writeHead(404, { "content-type": "text/plain" });
   res.end("No encontrado");
 });
