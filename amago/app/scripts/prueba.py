@@ -1,5 +1,5 @@
 """Prueba rápida de AMAGO antes de subir: arranca el servidor en local, abre el juego en 3 pantallas (es/en),
-comprueba que un jugador nuevo llega al entrenamiento y que otro termina una partida, sin errores de JavaScript.
+comprueba que un jugador nuevo ve el botón de empezar en cualquier tamaño y que otro termina una partida, sin errores de JavaScript.
 Uso: python3 app/scripts/prueba.py   (sale con 0 si todo va bien). Necesita `npm ci` en amago/ y playwright (pip) con Chrome o chromium."""
 import json, os, subprocess, sys, time, urllib.request
 from playwright.sync_api import sync_playwright
@@ -8,6 +8,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PORT = int(os.environ.get("PRUEBA_PORT", "8791")); URL = f"http://localhost:{PORT}/"
 SAVE = {"games": 2, "wins": 2, "tutDone": 1, "tro": 25, "unl": ["flecha", "brasa"], "fav": "flecha", "name": "Prueba"}
 CASOS = [("es", 390, 844), ("en", 844, 390), ("es", 1280, 720)]
+# marcos de portales y móviles tumbados: el botón de empezar tiene que verse entero sin desplazar (Y8 usa 780x413)
+MARCOS = [(780, 413), (667, 300), (844, 390), (960, 540), (1024, 600), (320, 568), (390, 844)]
+FUERA = """()=>[...document.querySelectorAll('.tutw button')].filter(b=>{const r=b.getBoundingClientRect();return r.top<-2||r.left<-2||r.bottom>innerHeight+2||r.right>innerWidth+2}).map(b=>b.dataset.a)"""
 GPU = ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] if sys.platform == "darwin" else ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 
 def navegador(p):
@@ -37,7 +40,12 @@ def main():
                 errs = []; paso = "jugador nuevo"
                 try:
                     c, g = pagina(b, lang, w, h, None, errs)
-                    g.wait_for_function("()=>{try{return UI.screen==='tutw'||UI.screen==='game'}catch(e){return false}}"); c.close()
+                    g.wait_for_function("()=>{try{return UI.screen==='tutw'||UI.screen==='game'}catch(e){return false}}")
+                    if g.evaluate("UI.screen") == "tutw":
+                        for mw, mh in MARCOS:
+                            g.set_viewport_size({"width": mw, "height": mh}); g.wait_for_timeout(150); f = g.evaluate(FUERA)
+                            if f: errs.append(f"bienvenida a {mw}x{mh}: botones fuera de la vista {f}")
+                    c.close()
                     paso = "partida completa"; c, g = pagina(b, lang, w, h, SAVE, errs)
                     g.wait_for_function("()=>{try{return UI.screen==='home'&&!!document.querySelector('[data-a=play]')}catch(e){return false}}")
                     g.evaluate("()=>{UI.modal=null;renderModal();document.querySelector('[data-a=play]').click()}")

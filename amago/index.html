@@ -1892,6 +1892,29 @@ html.sland .tcoach.ingame p{font-size:12.5px;line-height:1.2}html.sland .tcoach.
   html.ui3 .playrow2{margin-top:20px}html.ui3 .gbtn.play2{font-size:32px;padding:10px 16px 16px}
   html.ui3 .hplate{margin-bottom:2px;padding:3px 12px 3px 6px}
 }
+/* bienvenida: el botón de empezar se ve siempre. En pantallas apaisadas y bajas (móvil tumbado, marco de un portal), el búho a un lado y el texto al otro */
+.tutl{display:contents}
+.tutw .tutbig{width:min(230px,58vw,29vh);height:min(230px,58vw,29vh)}
+@media (max-height:600px) and (max-aspect-ratio:1/1){.tutw{padding:6px 0;gap:8px}.tutw .tutbig{width:22vh;height:22vh}}
+@media (max-height:680px) and (min-aspect-ratio:1/1){
+  #app.tutp{max-width:980px}
+  .tutw .gbtn{white-space:nowrap}
+  .tutw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-content:center;justify-items:center;align-items:center;column-gap:20px;row-gap:min(12px,2vh);padding:8px max(16px,4vw);width:100%}
+  .tutw .tutbig{grid-column:1;grid-row:1/span 5;justify-self:end;width:min(320px,34vw,76vh);height:min(320px,34vw,76vh)}
+  .tutw .logo2,.tutw h2,.tutw .sub,.tutw .gbtn,.tutl{grid-column:2;margin-top:0;margin-bottom:0}
+  .tutw .logo2{font-size:clamp(48px,19vh,96px)}
+  .tutw h2{font-size:clamp(19px,6vh,30px)}
+  .tutw .sub{font-size:clamp(13px,4vh,16px)}
+  .tutl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .tutw .linkbtn{margin-top:0;padding:8px 14px;font-size:13px}
+}
+/* premio diario en pantalla baja: los siete días en una fila y el botón de cobrar a la vista */
+html.sland .calsh{width:min(760px,100%);gap:6px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+html.sland .calsh .cal{grid-template-columns:repeat(8,1fr);gap:6px}
+html.sland .calsh .cday b{font-size:11.5px}
+html.sland .calsh>.sub{margin:0;font-size:13px}
+@media (max-height:340px){html.sland .calsh>.ribn+.sub{display:none}.tutw .linkbtn{padding:6px 11px!important;font-size:12px!important}.tutw{column-gap:8px!important;padding-left:8px!important;padding-right:8px!important}.tutl{gap:6px!important}}
+html.sland .calsh .gbtn.xl{font-size:24px;padding:6px 16px 10px;min-height:44px}
 </style>
 </head>
 <body>
@@ -5480,7 +5503,7 @@ function misClaim(i,w){
 function reroll(i){if(S.mis.rr>=1)return;const used=S.mis.list.map(m=>m.i);const pool=MISSIONS.map((m,j)=>j).filter(j=>!used.includes(j));if(!pool.length)return;S.mis.list[i]=misNew(pool[rnd(pool.length)]);S.mis.rr++;save();sfx("tap");renderModal();}
 function calHTML(){
   const cyc=S.cal.cyc>0?CAL2:CAL1,today_=calReady();
-  return `<div class="bsheet pnl"><button class="x" data-a="close" aria-label="Cerrar">✕</button><span class="ribn gold">Premio diario</span>
+  return `<div class="bsheet pnl calsh"><button class="x" data-a="close" aria-label="Cerrar">✕</button><span class="ribn gold">Premio diario</span>
     <p class="sub">Un premio cada día que entras. Si faltas un día, no pierdes nada.</p>
     <div class="cal">${cyc.map((r,i)=>{const got=i<S.cal.i,now=i===S.cal.i&&today_;
       /* héroe raro sorpresa: silueta de un héroe raro con «?», no la corona del pase */
@@ -6347,12 +6370,12 @@ function tutHand(){
 const TUT={
   run:0,box:null,hand:null,handFn:null,okRes:null,raf:0,
   welcome(){
-    leaveHome();UI.screen="tutw";app.className="center";setBg();
+    leaveHome();UI.screen="tutw";app.className="center tutp";setBg();
     app.innerHTML=`<div class="mbg"></div><div class="tutw"><span class="godrays"></span><div class="logo2">AMAGO</div>
       <span class="tutbig bob">${heroArt("ojo")}</span>
       <h2 class="out">¡Bienvenido a AMAGO!</h2><p class="sub">Soy Ojo, tu entrenador. En un minuto te enseño a jugar.</p>
       <button class="gbtn xl shine pulse" data-a="tutgo">¡VAMOS!</button>
-      <button class="linkbtn" data-a="tutskip">Ya sé jugar</button>${ACC_OK?`<button class="linkbtn" data-a="acc" data-m="login">Ya tengo cuenta: iniciar sesión</button>`:""}</div>`;
+      <div class="tutl"><button class="linkbtn" data-a="tutskip">Ya sé jugar</button>${ACC_OK?`<button class="linkbtn" data-a="acc" data-m="login">Ya tengo cuenta: iniciar sesión</button>`:""}</div></div>`;
     EV.add("tut",{s:"welcome"});
   },
   match(){

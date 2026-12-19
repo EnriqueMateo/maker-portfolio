@@ -35,3 +35,10 @@ Tap your island to move. Tap the red island to shoot. Tap the purple button to f
 - Standard screenshot 760×570: `captura1…5_760x570.png` · Widescreen 1280×720: `captura1…5_1280x720.png`
 - Landscape promo 1920×1080: `promo1…3_1920x1080.png` · Portrait promo 1080×1920: `promo1…3_1080x1920.png`
 - Game card 760×570: `ficha_760x570.png`
+
+## Lo aprendido al probarlo dentro de Y8 (19-12-2026)
+
+- En ordenador, Y8 enseña el juego en un marco de **780×413**. A ese tamaño la bienvenida escondía el botón «¡VAMOS!» (arreglado; `app/scripts/prueba.py` lo vigila ahora).
+- Su SDK arranca con nuestro App ID y acepta el sitio («embedding check: ok»).
+- La pestaña QA está desactivada en nuestra ficha; lo que se ve dentro es un ejemplo, no un resultado.
+- Antes de pedir la revisión: subir el zip nuevo y volver a mirar el juego con el ojo de «Build History».
