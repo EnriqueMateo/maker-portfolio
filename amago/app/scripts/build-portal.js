@@ -47,8 +47,11 @@ if (EMBED) {
   process.exit(0);
 }
 for (const d of DIRS) { const f = path.join(SRC, d); if (fs.existsSync(f)) fs.cpSync(f, path.join(OUT, d), { recursive: true }); }
+// Y8 exige su SDK: el App ID sale en la ficha del juego de su portal. Sin él se avisa y el .zip solo sirve para probar.
+const y8app = P === "y8" ? (process.env.Y8_APP_ID || "").trim() : "";
+if (P === "y8" && !/^[A-Za-z0-9_-]{6,64}$/.test(y8app)) { if (y8app) { console.error("Y8_APP_ID no tiene buena pinta."); process.exit(1); } console.warn("Aviso: sin Y8_APP_ID el .zip no lleva el SDK de Y8."); }
 const links = P !== "crazygames" && P !== "gamedistribution" && P !== "y8";
-const boot = `<script>window.AMAGO_SERVER=${JSON.stringify(SERVER)};window.AMAGO_PORTAL=${JSON.stringify(P)};window.AMAGO_PORTAL_LINKS=${links}</script>`;
+const boot = `<script>window.AMAGO_SERVER=${JSON.stringify(SERVER)};window.AMAGO_PORTAL=${JSON.stringify(P)};window.AMAGO_PORTAL_LINKS=${links}${y8app ? ";window.AMAGO_Y8_APP=" + JSON.stringify(y8app) : ""}</script>`;
 fs.writeFileSync(path.join(OUT, "index.html"), fs.readFileSync(path.join(SRC, "index.html"), "utf8").replace(/<head>/i, (m) => m + boot));
 fs.rmSync(ZIP, { force: true });
 execSync(`cd "${OUT}" && zip -qr -9 "${ZIP}" . -x "*.DS_Store"`);

@@ -49,4 +49,7 @@ Consejo: en Railway puedes cambiar gratis la dirección por una más corta (Sett
 - Para registrarse hay que tener 18 años.
 - **Fecha:** las fichas creadas en el portal antes del 1 de enero de 2027 se pueden retirar cuando se quiera; las posteriores comprometen a 12 meses.
 - Piden un vídeo horizontal de 15 s o más (vale `lanzamiento/crazygames/landscape.mp4`) e imágenes con medidas exactas: 760×570, 1280×720, 1920×1080 y 1080×1920, sin direcciones web.
-- Su SDK es obligatorio en lo que marque el portal para cada juego; se ve al crear la ficha.
+- Su SDK es obligatorio. Ya está preparado: se construye con `Y8_APP_ID=<App ID de la ficha> AMAGO_SERVER=… node app/scripts/build-portal.js y8`. El App ID sale al abrir la ficha del juego en su portal. Sin él, el .zip no lleva el SDK y no vale para enviar.
+- Exigen que el juego se pare y se calle al perder el foco (no solo al cambiar de pestaña): hecho en `Y8P` (index.html), solo en su portal.
+- El estudio pasa primero por su aprobación («Waiting for Approval»). Si rechazan el juego, hay que esperar cada vez más para reenviarlo (6 h, 12 h, 24 h, 2 días, 5 días): enviar solo cuando esté todo probado.
+- Los textos de la ficha están en `lanzamiento/y8/ficha.md`.

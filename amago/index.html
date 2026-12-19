@@ -2719,6 +2719,19 @@ const GDAD={on:PORTAL==="gamedistribution",n:0,last:Date.now(),pend:false,
     try{if(d.ev==="pause"&&AU.ctx)AU.ctx.suspend();else if(d.ev==="resume"&&AU.ctx&&!document.hidden)AU.ctx.resume();}catch(_){}});},
   afterMatch(){if(!this.on||!this.pend)return;this.pend=false;this.n++;const now=Date.now();if(this.n<3||now-this.last<180000)return;
     this.n=0;this.last=now;try{window.parent.postMessage({amago:"gd",ad:"midroll"},"*");}catch(e){}}};
+/* Y8 (solo en su portal): exige su SDK y que el juego se pare y se calle al perder el foco, no solo al ocultar la pestaña.
+   El App ID lo pone build-portal.js en window.AMAGO_Y8_APP. Si el SDK no carga, se juega igual */
+const Y8P={on:PORTAL==="y8",away:false,sdk:null,
+  init(){if(!this.on)return;
+    addEventListener("blur",()=>{const a=document.activeElement;if(a&&a.tagName==="IFRAME")return;/* la política de privacidad se lee en un marco propio */
+      this.away=true;try{AU.ctx&&AU.ctx.suspend();}catch(e){}
+      if(UI.screen==="game"&&G&&!G.online&&!G.tutorial&&R&&!R.over&&!R.paused&&!UI.modal){UI.modal={k:"gpause"};renderModal();}});
+    const back=()=>{if(!this.away)return;this.away=false;lastT=performance.now();try{if(AU.ctx&&!document.hidden)AU.ctx.resume();}catch(e){}};
+    addEventListener("focus",back);addEventListener("pointerdown",back,true);
+    const id=window.AMAGO_Y8_APP;if(!id)return;
+    addEventListener("y8sdk.ready",()=>{try{this.sdk=window.y8.sdk();const p=this.sdk.init({appId:id,autoLogin:false});if(p&&p.catch)p.catch(e=>console.warn("Y8 SDK",e));}catch(e){console.warn("Y8 SDK",e);}},{once:true});
+    const sc=document.createElement("script");sc.async=true;sc.src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js";
+    sc.onload=()=>{try{if(!this.sdk&&window.y8&&window.y8.emitReadyEvent)window.y8.emitReadyEvent();}catch(e){}};document.head.appendChild(sc);}};
 /* SDK de CrazyGames (solo en su portal): avisa de cuándo termina la carga y cuándo hay partida en juego, que es lo que ellos miden */
 const CG={on:PORTAL==="crazygames",sdk:null,playing:false,handled:false,readyP:null,_rdy:null,
   init(){if(!this.on)return;this.readyP=new Promise(r=>this._rdy=r);
@@ -2979,7 +2992,7 @@ function actx(){if(!S.snd)return null;try{if(!AU.ctx){AU.ctx=new (window.AudioCo
   /* bus maestro con compresor: varias capas a la vez no saturan */
   const comp=AU.ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.15;
   AU.bus=AU.ctx.createGain();AU.bus.gain.value=.9;AU.bus.connect(comp).connect(AU.ctx.destination);sfxLoad();}
-  if(AU.ctx.state==="suspended"||AU.ctx.state==="interrupted")AU.ctx.resume();return AU.ctx;}catch(e){return null;}}
+  if(!Y8P.away&&(AU.ctx.state==="suspended"||AU.ctx.state==="interrupted"))AU.ctx.resume();return AU.ctx;}catch(e){return null;}}
 document.addEventListener("visibilitychange",()=>{try{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend();else AU.ctx.resume();}catch(e){}
   /* al volver de segundo plano: si la conexión online se cortó, intentar volver a la partida */
   if(!document.hidden&&G&&G.online&&G.token&&(!NET.ws||NET.ws.readyState!==1)&&UI.screen!=="home"&&UI.screen!=="end")netResume();});
@@ -6591,7 +6604,7 @@ function loop(t){
   if(!G.online&&t<(SLOW.stop||0))dt=0;/* parada breve al golpear */
   if(!R.over){
     if(G.online){if(!R.paused)R.now+=dt;}
-    else if(!document.hidden&&!UI.modal)AMAGO.tick(R,dt,ui);
+    else if(!document.hidden&&!UI.modal&&!Y8P.away)AMAGO.tick(R,dt,ui);
   }
   /* un error suelto en un fotograma ya no congela la partida para siempre: se apunta y se sigue */
   try{recTick();if(R&&B3)B3.update(R,dt);renderAcc+=dt;if(renderAcc>=.08){renderAcc=0;renderLive();}}catch(e){reportErr(e,"loop");}
@@ -7313,7 +7326,7 @@ document.addEventListener("visibilitychange",()=>{lastT=performance.now();
 
 fxInit();
 function bootGame(){
-  CG.init();GDAD.init();
+  CG.init();GDAD.init();Y8P.init();
   if(PAY.native)PAY.init();/* productos y precios de Apple; sin productos creados, la tienda sigue sin compras */
   if(GFX){try{GFX.bakePortraits();}catch(e){console.warn("Sin retratos 3D",e);}}
   EV.add("app_open",{ms:Math.round(performance.now()),games:S.games,app:!!window.AMAGO_APP});CLOUD.init();
