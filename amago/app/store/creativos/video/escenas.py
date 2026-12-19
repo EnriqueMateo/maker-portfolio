@@ -1,0 +1,37 @@
+"""Guion de cada vídeo corto. Textos en [español, inglés].
+pasos: (segundo, "toca", "b"|"p", x, y) toque del jugador en la isla rival (b) o en la suya (p) · (segundo, "pill"|"big", texto, duración[, color]) rótulo
+       (segundo, "pausa") 3-2-1 con la partida parada · (segundo, "código") acción del rival o del amago (ver atajos en grabar.py)"""
+VERDE, ROSA = "#c6ffd8", "#ffd0d6"
+ESCENAS = {
+ "amago": {"yo": "flecha", "rival": "brasa", "pos": [1, 3], "posRival": [3, 1], "vidaRival": 1, "dura": 6.4,
+  "gancho": ["NO ESTOY AHÍ 😏", "I'M NOT THERE 😏"], "fin": ["¿Habrías picado?", "Would you have fallen for it?"],
+  "pasos": [(.8, "amagoYo(3,2)"), (1.0, "pill", ["👣 Dejo una huella falsa…", "👣 I leave a fake footprint…"], 1.6), (2.7, "rival(3,2)"), (3.0, "pill", ["¡Ha picado! Ahora sé dónde está", "He bought it! Now I know where he is"], 1.9, VERDE), (4.5, "toca", "b", 3, 1)]},
+ "truco": {"yo": "ojo", "rival": "truco", "pos": [2, 3], "posRival": [1, 1], "vidaRival": 1, "dura": 10.2,
+  "gancho": ["SU HUELLA MIENTE 🦊", "HIS FOOTPRINT LIES 🦊"], "fin": ["¿Lo habrías encontrado?", "Would you have found him?"],
+  "pasos": [(.6, "rival(2,1);{const m=R.marks.b.filter(m=>m.t==='huella').pop();m.x=4;m.y=3;}"), (1.5, "toca", "b", 4, 3), (2.4, "pill", ["¡Nada! El zorro deja huellas falsas", "Nothing! The fox leaves fake footprints"], 1.9, ROSA),
+            (4.3, "rivalVa(1,2);R.marks.b=R.marks.b.filter(m=>m.t!=='step');R.marks.b.push({t:'step',x:1,y:2,until:R.now+.8})"), (4.5, "VO.pista('b',1,2,3.5)"), (4.6, "pill", ["El búho oye un paso. ¿Dónde disparas?", "The owl hears a step. Where do you shoot?"], 3.3), (4.7, "pausa"), (8.1, "toca", "b", 1, 2)]},
+ "sombra": {"yo": "sombra", "rival": "muro", "pos": [2, 3], "posRival": [2, 1], "vidaRival": 2, "dura": 6.9,
+  "gancho": ["GOLPEA SIN AVISAR 🥷", "NO WARNING 🥷"], "fin": ["¿Ninja o gólem?", "Ninja or golem?"],
+  "pasos": [(.7, "rival(2,2)"), (1.0, "toca", "p", 3, 3), (2.0, "pill", ["Su disparo ha dejado huella 👣", "His shot left a footprint 👣"], 1.5), (2.4, "toca", "b", 2, 1), (3.3, "rivalVa(2,2)"), (3.9, "rival(0,0)"), (4.2, "pill", ["Se mueve, dispara… y se delata", "He moves, shoots… and gives himself away"], 1.6), (5.2, "toca", "b", 2, 2)]},
+ "bum": {"yo": "bum", "rival": "flecha", "pos": [1, 3], "posRival": [3, 2], "vidaRival": 2, "dura": 6.2,
+  "gancho": ["¿CREES QUE ESCAPAS? 💣", "THINK YOU ESCAPED? 💣"], "fin": ["¿Con qué héroe empezarías?", "Which hero would you pick?"],
+  "pasos": [(.7, "rival(2,1)"), (1.6, "pill", ["👣 Estaba ahí… y se ha movido", "👣 He was there… and he moved"], 1.8), (1.9, "rivalVa(3,1)"), (3.3, "toca", "b", 3, 2), (3.5, "pill", ["La bomba explota en cruz 💥", "The bomb blasts in a cross 💥"], 1.5, VERDE)]},
+ "rayo": {"yo": "rayo", "rival": "brasa", "pos": [3, 4], "posRival": [1, 1], "vidaRival": 2, "dura": 5.6,
+  "gancho": ["NO LO VERÁ VENIR ⚡", "HE WON'T SEE IT ⚡"], "fin": ["Un rayo. Dos vidas.", "One bolt. Two lives."],
+  "pasos": [(.7, "rival(3,3)"), (1.0, "toca", "p", 2, 3), (2.1, "pill", ["Huella roja: ahí está 👀", "Red footprint: there he is 👀"], 1.3), (3.1, "toca", "b", 2, 2), (3.3, "pill", ["El rayo cae en diagonal y quita 2", "Lightning strikes diagonally for 2"], 1.5, VERDE)]},
+ "muro": {"yo": "muro", "rival": "sombra", "pos": [2, 2], "posRival": [4, 1], "vidaRival": 1, "dura": 7.0,
+  "gancho": ["PÉGAME OTRA VEZ 🗿", "HIT ME AGAIN 🗿"], "fin": ["¿Cuántos golpes aguantas tú?", "How many hits can you take?"],
+  "pasos": [(.7, "rival(2,2)"), (1.9, "rival(2,2)"), (2.3, "pill", ["Otro golpe… y sigo en pie", "Another hit… still standing"], 1.7), (4.1, "toca", "b", 4, 3), (4.3, "pill", ["Pisotón: toda la columna 💥", "Stomp: the whole column 💥"], 1.6, VERDE)]},
+ "nieve": {"yo": "nieve", "rival": "sombra", "pos": [1, 3], "posRival": [3, 1], "vidaRival": 2, "dura": 5.8,
+  "gancho": ["¡QUIETO AHÍ! ❄️", "FREEZE! ❄️"], "fin": ["El pingüino no perdona", "The penguin shows no mercy"],
+  "pasos": [(.6, "rival(3,3)"), (1.5, "toca", "b", 3, 1), (2.4, "pill", ["Congelado 2 segundos 🥶", "Frozen for 2 seconds 🥶"], 1.5), (3.2, "toca", "b", 3, 1)]},
+ "mina": {"yo": "mina", "rival": "flecha", "pos": [2, 4], "posRival": [1, 1], "vidaRival": 1, "dura": 6.4,
+  "gancho": ["HE FALLADO A PROPÓSITO 😈", "I MISSED ON PURPOSE 😈"], "fin": ["¿Dónde pondrías la mina?", "Where would you hide the mine?"],
+  "pasos": [(.8, "toca", "b", 2, 1), (1.9, "pill", ["El disparo fallado deja una mina 🕳️", "A missed shot leaves a mine 🕳️"], 1.8), (4.0, "pill", ["Un pasito más…", "One more step…"], 1.2, ROSA), (4.6, "rivalVa(3,1)")]},
+ "esquiva": {"yo": "flecha", "rival": "brasa", "pos": [2, 3], "posRival": [3, 1], "vida": 1, "vidaRival": 1, "seg": 24, "dura": 7.6,
+  "gancho": ["1 VIDA. 3 BOLAS DE FUEGO 🔥", "1 LIFE. 3 FIREBALLS 🔥"], "fin": ["¿Habrías sobrevivido?", "Would you have survived?"],
+  "pasos": [(.7, "rival(2,3)"), (1.1, "toca", "p", 1, 3), (2.1, "rival(0,3)"), (2.5, "toca", "p", 1, 2), (2.9, "pill", ["Dos esquivadas…", "Two dodged…"], 1.1), (3.6, "rival(1,1)"), (4.0, "toca", "p", 0, 2), (4.7, "pill", ["¡Y tres! Ahora me toca", "And three! My turn"], 1.2, VERDE), (5.6, "toca", "b", 3, 1)]},
+ "tinta": {"yo": "tinta", "rival": "flecha", "pos": [1, 2], "posRival": [3, 2], "vidaRival": 2, "dura": 7.0,
+  "gancho": ["¿DÓNDE ESTÁ EL PULPO? 🐙", "WHERE'S THE OCTOPUS? 🐙"], "fin": ["Nuevo héroe: Tinta, el Pulpo", "New hero: the Octopus"],
+  "pasos": [(.7, "toca", "b", 3, 2), (1.6, "toca", "p", 3, 4), (1.9, "pill", ["Tras disparar, no deja pasos", "After shooting, no footsteps"], 1.7), (3.4, "rival(1,2)"), (3.8, "pill", ["¡Dispara donde ya no estoy!", "He shoots where I used to be!"], 1.5, VERDE), (4.9, "toca", "b", 3, 2)]},
+}
