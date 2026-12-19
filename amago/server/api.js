@@ -51,7 +51,7 @@ function readBody(req) {
   });
 }
 const json = (res, code, obj) => {
-  res.writeHead(code, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" });
+  res.writeHead(code, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": res.corsFrom || "*", "access-control-allow-headers": "content-type", ...(res.corsFrom ? { "access-control-allow-credentials": "true", vary: "Origin" } : {}) });
   res.end(JSON.stringify(obj));
 };
 
@@ -202,6 +202,9 @@ function makeApi(store, opts) {
   const statsKey = process.env.STATS_KEY || (process.env.RAILWAY_ENVIRONMENT ? null : "local");
   return async function api(req, res, url, ip) {
     if (!url.startsWith("/api/") && url !== "/stats") return false;
+    // sendBeacon desde otro origen (app de iPhone, portales) va siempre «con credenciales» y el navegador no acepta «*»: se
+    // responde con su origen. Solo en los dos contadores; no hay cookies, así que no da acceso a nada.
+    if ((url === "/api/cnt" || url === "/api/ev") && /^[a-z]+:\/\/[\w.:-]+$/i.test(req.headers.origin || "")) res.corsFrom = req.headers.origin;
     if (req.method === "OPTIONS") {
       json(res, 204, {});
       return true;

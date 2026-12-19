@@ -40,3 +40,13 @@ Sale `app/portal/amago-web-itch.zip` (~45 MB). Para CrazyGames: el mismo comando
 En «Con amigos» → crear sala, ahora hay un botón **ENVIAR RETO**. Manda un enlace (`…/s/ABCD`) por WhatsApp o donde sea: tu amigo lo abre y juega contra ti en el navegador al momento, sin instalar nada. Desde la app de iPhone el enlace también funciona. Al compartir una jugada, el texto lleva otro enlace (`…/j`) que manda a la App Store desde iPhone y al juego web desde lo demás.
 
 Consejo: en Railway puedes cambiar gratis la dirección por una más corta (Settings → Networking → editar el dominio, p. ej. `amago.up.railway.app`). Si lo haces, avísame y cambio la dirección del servidor en la app.
+
+## Y8 (condiciones leídas el 19-12-2026: developer.y8.com/terms y docs.y8.com)
+
+- **Se sube el juego completo, no el .zip que abre el servidor:** `AMAGO_SERVER=https://maker-portfolio-production-7712.up.railway.app node scripts/build-portal.js y8` → `app/portal/amago-web-y8.zip` (~90 MB). No se actualiza solo: con cada mejora importante se vuelve a subir.
+- No admiten enlaces externos, pagos propios ni cuentas propias dentro del juego. Con `portal=y8` ya van apagados, y la política de privacidad se lee dentro del juego.
+- No piden exclusiva. Admiten juegos hechos con ayuda de IA, pero hay que rellenar su declaración de IA con la verdad.
+- Para registrarse hay que tener 18 años.
+- **Fecha:** las fichas creadas en el portal antes del 1 de enero de 2027 se pueden retirar cuando se quiera; las posteriores comprometen a 12 meses.
+- Piden un vídeo horizontal de 15 s o más (vale `lanzamiento/crazygames/landscape.mp4`) e imágenes con medidas exactas: 760×570, 1280×720, 1920×1080 y 1080×1920, sin direcciones web.
+- Su SDK es obligatorio en lo que marque el portal para cada juego; se ve al crear la ficha.

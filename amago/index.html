@@ -2744,11 +2744,11 @@ const CG={on:PORTAL==="crazygames",sdk:null,playing:false,handled:false,readyP:n
     if(/^[A-Z]{4}$/.test(r)){go("join");return;}if(this.sdk.game.isInstantMultiplayer)go("create");}catch(e){}},
   play(on){if(!this.on||this.playing===on)return;this.playing=on;try{this.sdk&&this.sdk.game[on?"gameplayStart":"gameplayStop"]();}catch(e){}}};
 /* dirección pública del juego web (para los enlaces de reto) y código de sala si se entra por un enlace /s/ABCD */
-const PUBLIC_BASE=SERVER||(/^https?:$/.test(location.protocol)?location.origin:""),INVITE=(()=>{if(window.AMAGO_APP)return "";try{const c=(new URLSearchParams(location.search).get("sala")||"").toUpperCase();return /^[A-Z]{4}$/.test(c)?c:"";}catch(e){return "";}})();
+const PUBLIC_BASE=PORTAL==="y8"?"":SERVER||(/^https?:$/.test(location.protocol)?location.origin:""),INVITE=(()=>{if(window.AMAGO_APP)return "";try{const c=(new URLSearchParams(location.search).get("sala")||"").toUpperCase();return /^[A-Z]{4}$/.test(c)?c:"";}catch(e){return "";}})();
 const _PORTAL0=0,PORTAL_CTA=!!PORTAL&&window.AMAGO_PORTAL_LINKS!==false,APPSTORE_URL="https://apps.apple.com/app/id6821653359";
 const ONLINE_OK=!!SERVER||(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname));
 /* cuentas propias (Apple / correo): no en CrazyGames, que no permite inicios de sesión externos (allí guarda su Data Module) */
-const ACC_OK=ONLINE_OK&&PORTAL!=="crazygames";
+const ACC_OK=ONLINE_OK&&PORTAL!=="crazygames"&&PORTAL!=="y8"; /* Y8: ni enlaces fuera ni cuentas propias */
 
 /* ================= utilidades ================= */
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5696,6 +5696,8 @@ function renderModal(){
       ${ONLINE_OK?`<button class="toggle" data-a="tstats" aria-pressed="${S.statsOk===1?"true":"false"}"><span>Datos anónimos de juego</span><i class="sw ${S.statsOk===1?"on":""}" aria-hidden="true"></i></button>`:""}
       </div>
       <div class="setfoot"><small>AMAGO ${window.AMAGO_VER||"1.2"}</small>${M.confirm?`<span class="setdel"><b>¿Seguro? Se borra todo tu progreso.</b><button class="gbtn red sm" data-a="reset2">SÍ, BORRAR</button><button class="pillbtn" data-a="reset0">Cancelar</button></span>`:`<button class="linkbtn" data-a="reset1">${isGuest()?"Borrar progreso":"Borrar cuenta y progreso"}</button>`}</div></div>`;
+  }else if(M.k==="priv"){ /* portales sin enlaces externos: la política se lee dentro del juego */
+    m.innerHTML=`<div class="sheet"><button class="x" data-a="close" aria-label="Cerrar">✕</button><h2 class="out">Política de privacidad</h2><iframe src="${(SERVER||"")+(LANG==="es"?"/privacidad":"/privacy")}" title="${LANG==="es"?"Política de privacidad":"Privacy policy"}" sandbox="" style="width:100%;height:56vh;border:0;border-radius:14px;background:#fff"></iframe></div>`;
   }else if(M.k==="name"){
     m.innerHTML=`<div class="sheet"><h2 class="out">Tu nombre</h2><p>Es el que verán tus amigos.</p>
       <input id="nameinp" class="inp" maxlength="14" value="${esc(S.name)}" autocomplete="off" aria-label="Nombre">
@@ -7003,7 +7005,7 @@ function renderStatus(){
 const TQ=[];let tqOn=null;
 /* consejo de controles: en ordenador (ratón y pantalla ancha) se enseña el teclado */
 const KB_OK=()=>matchMedia("(pointer:fine) and (min-aspect-ratio:5/4)").matches;
-function ctrlTip(){if(KB_OK())toast("keys","⌨️ <b>WASD</b> o <b>flechas</b>: moverte · 🖱️ <b>clic en el ROJO</b>: disparar · <b>E</b>: amago · <b>Q</b>: ULTI");
+function ctrlTip(){if(KB_OK())toast("keys",TT("⌨️ <b>WASD</b> o <b>flechas</b>: moverte · 🖱️ <b>clic en el ROJO</b>: disparar · <b>E</b>: amago · <b>Q</b>: ULTI"));
   else toast("controls","👇 Toca <b>tu tablero</b> para moverte · 👆 toca el <b>ROJO</b> para disparar. Todo cuesta 💧 energía.");}
 function toast(k,txt){
   if(S.tips[k]||TQ.some(q=>q.k===k)||(tqOn&&tqOn.k===k))return;
@@ -7231,7 +7233,7 @@ document.addEventListener("click",e=>{
         setAcc(r.j);CLOUD.ready=true;if(r.j.save)restoreSave(r.j.save);UI.modal={k:"info",title:"¡Progreso recuperado!",text:"Ya tienes aquí tus héroes, trofeos y recompensas."};renderModal();sfx("win");})
         .catch(()=>{UI.modal={k:"cloud",claim:true,err:"Sin conexión."};renderModal();});break;}
     case "lang":try{localStorage.setItem("amago-lang",LANG==="es"?"en":"es");}catch(e){}EV.add("lang",{to:LANG==="es"?"en":"es"});location.reload();break;
-    case "privacy":sfx("tap");window.open((SERVER||"")+(LANG==="es"?"/privacidad":"/privacy"),"_blank","noopener");break;
+    case "privacy":sfx("tap");if(window.AMAGO_PORTAL_LINKS===false){UI.modal={k:"priv"};renderModal();break;}window.open((SERVER||"")+(LANG==="es"?"/privacidad":"/privacy"),"_blank","noopener");break;
     case "how":sfx("tap");UI.modal={k:"how",i:0};renderModal();break;
     case "hownext":sfx("tap");if(UI.modal.i<HOW.length-1){UI.modal.i++;renderModal();}else{UI.modal=null;renderModal();}break;
     case "chest":openBox();break;
