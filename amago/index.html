@@ -2733,8 +2733,10 @@ ICO.fix(document.body);
 document.documentElement.style.setProperty("--ico-lock",ICO.uri("lock"));
 const SERVER=window.AMAGO_SERVER||"";
 /* versión web en portales (itch.io…): botón para llevarse el juego al móvil; en portales que no admiten enlaces a tiendas va apagado */
-const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|gamedistribution|web|y8|yt|dir|prensa)$/.test(q||"")?q:"";}catch(e){return "";}})();
-if(PORTAL==="crazygames"||PORTAL==="gamedistribution"||PORTAL==="y8")window.AMAGO_PORTAL_LINKS=false;
+const PORTAL=(()=>{if(window.AMAGO_APP)return "";if(window.AMAGO_PORTAL)return window.AMAGO_PORTAL;try{const q=new URLSearchParams(location.search).get("portal");return /^(itch|crazygames|gamedistribution|web|y8|yt|dir|prensa|reddit|armor|silver|nora)$/.test(q||"")?q:"";}catch(e){return "";}})();
+/* portales que enseñan el juego desde nuestro servidor (Armor Games, Silvergames, Gamenora): sin enlaces a tiendas y directos a jugar */
+const MARCO=/^(armor|silver|nora)$/.test(PORTAL);
+if(MARCO||PORTAL==="crazygames"||PORTAL==="gamedistribution"||PORTAL==="y8")window.AMAGO_PORTAL_LINKS=false;
 /* GameDistribution (solo en su portal): su envoltorio pone el SDK y los anuncios. Aquí solo se pide un anuncio al volver al menú
    tras una partida: como mucho uno cada 3 partidas y cada 3 minutos, nunca dentro de una partida. En la app y en el resto de webs, nada. */
 const GDAD={on:PORTAL==="gamedistribution",n:0,last:Date.now(),pend:false,
@@ -7356,7 +7358,7 @@ function bootGame(){
   if(!B3){app.innerHTML=`<div class="sheet" style="margin:auto"><h2 class="out">AMAGO</h2><p>Tu navegador no puede mostrar gráficos 3D (WebGL). Prueba con Chrome, Safari o Edge actualizados.</p></div>`;}
   else if(INVITE&&ONLINE_OK){/* entra por un enlace de reto: directo a la sala del amigo (el entrenamiento queda para después) */
     try{history.replaceState(null,"",location.pathname+(PORTAL?"?portal="+PORTAL:""));}catch(e){}EV.add("invite_open",{new:!S.games});NET.viaInvite=!S.games;showHome();setTimeout(()=>netStart("join",INVITE),350);}
-  else if(!S.tutDone&&!S.games){/* en CrazyGames los nuevos entran directos a la partida guiada (ellos miden el tiempo hasta jugar) */if(CG.on){showHome();Promise.race([CG.readyP,sleep(2500)]).then(()=>{if(!CG.handled&&!R&&!UI.modal)TUT.match();});}else TUT.welcome();}
+  else if(!S.tutDone&&!S.games){/* en CrazyGames los nuevos entran directos a la partida guiada (ellos miden el tiempo hasta jugar) */if(CG.on){showHome();Promise.race([CG.readyP,sleep(2500)]).then(()=>{if(!CG.handled&&!R&&!UI.modal)TUT.match();});}else if(MARCO){showHome();if(!R&&!UI.modal)TUT.match();}else TUT.welcome();}
   else showHome();
 }
 /* jugador nuevo: va directo al entrenamiento (Flecha contra Brasa, en 3D), así que los modelos de la portada (2 MB) y los de KayKit

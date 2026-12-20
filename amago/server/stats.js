@@ -91,7 +91,7 @@ async function statsPage(store) {
   const wdays = [];
   for (let i = 13; i >= 0; i--) {
     const d = today - i;
-    const c = (k) => ev.filter((e) => !e.uid && e.k === "c_" + k && day(e.t) === d && !(e.d && e.d.p === "crazygames")).length;
+    const c = (k) => ev.filter((e) => !e.uid && e.k === "c_" + k && day(e.t) === d && !(e.d && /^(crazygames|armor|silver|nora)$/.test(e.d.p))).length;
     const w = c("tut_welcome"), go = c("tut_start");
     wdays.push([new Date(d * DAY).toISOString().slice(5, 10), w, go, c("tut_skip"), pct(go, w)]);
   }
