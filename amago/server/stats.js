@@ -79,7 +79,7 @@ async function statsPage(store) {
   // embudo anónimo (contadores sin identificador), últimos 7 días, por portal
   const rw = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
   const cev = ev.filter((e) => !e.uid && e.k.startsWith("c_") && e.t >= now - 7 * DAY);
-  const steps = [["open", "Abre el juego"], ["tut_start", "Empieza el entrenamiento"], ["tut_move", "Se mueve (entrenamiento)"], ["tut_shoot", "Llega a disparar (entrenamiento)"], ["tut_escape", "Acierta su primer disparo"], ["tut_counter", "Contraataca"], ["tut_free2", "Aprende el amago"], ["tut_done", "Termina el entrenamiento"], ["round", "Empieza una partida de verdad"], ["r2", "Llega a la 2.ª ronda (partida de verdad)"], ["run", "Empieza una ESCALADA"], ["run2b", "Escalada: supera 2 pisos"], ["run3", "Escalada: supera 3 pisos"], ["run7", "Escalada: corona la cima"], ["shot1", "Primer disparo fuera del entrenamiento"], ["match1", "Termina 1 partida"], ["match2", "Termina 2 partidas"], ["match3", "Termina 3 partidas"], ["match5", "Termina 5 o más"], ["t1", "Sigue jugando al minuto"], ["t3", "Sigue a los 3 minutos"], ["t6", "Sigue a los 6 minutos"], ["kb", "Usa el teclado"]];
+  const steps = [["open", "Abre el juego"], ["tut_welcome", "Ve la bienvenida"], ["tut_skip", "Pulsa «Ya sé jugar»"], ["tut_start", "Empieza el entrenamiento"], ["tut_move", "Se mueve (entrenamiento)"], ["tut_shoot", "Llega a disparar (entrenamiento)"], ["tut_escape", "Acierta su primer disparo"], ["tut_counter", "Contraataca"], ["tut_free2", "Aprende el amago"], ["tut_done", "Termina el entrenamiento"], ["round", "Empieza una partida de verdad"], ["r2", "Llega a la 2.ª ronda (partida de verdad)"], ["run", "Empieza una ESCALADA"], ["run2b", "Escalada: supera 2 pisos"], ["run3", "Escalada: supera 3 pisos"], ["run7", "Escalada: corona la cima"], ["shot1", "Primer disparo fuera del entrenamiento"], ["match1", "Termina 1 partida"], ["match2", "Termina 2 partidas"], ["match3", "Termina 3 partidas"], ["match5", "Termina 5 o más"], ["t1", "Sigue jugando al minuto"], ["t3", "Sigue a los 3 minutos"], ["t6", "Sigue a los 6 minutos"], ["kb", "Usa el teclado"]];
   const portals = [...new Set(cev.map((e) => (e.d && e.d.p) || "otro"))].sort();
   const cnt = (k, p) => cev.filter((e) => e.k === "c_" + k && (!p || (e.d && e.d.p === p))).length;
   const cdv = (k, v) => cev.filter((e) => e.k === "c_" + k && e.d && e.d.dv === v).length;
@@ -87,6 +87,14 @@ async function statsPage(store) {
   const loadMed = loads.length ? (loads[loads.length >> 1] / 1000).toFixed(1) + " s" : "–";
   const cdays = [];
   for (let i = 6; i >= 0; i--) { const d = today - i; const de = cev.filter((e) => day(e.t) === d); const c = (k) => de.filter((e) => e.k === "c_" + k).length; cdays.push([new Date(d * DAY).toISOString().slice(5, 10), c("open"), c("tut_shoot"), c("round"), c("match1"), c("t3"), c("t6")]); }
+  // ¿encuentran el botón de empezar? Sin CrazyGames: allí los nuevos entran directos y no ven la bienvenida
+  const wdays = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = today - i;
+    const c = (k) => ev.filter((e) => !e.uid && e.k === "c_" + k && day(e.t) === d && !(e.d && e.d.p === "crazygames")).length;
+    const w = c("tut_welcome"), go = c("tut_start");
+    wdays.push([new Date(d * DAY).toISOString().slice(5, 10), w, go, c("tut_skip"), pct(go, w)]);
+  }
   // dónde se van (último sitio en el que estaban al cerrar) y a qué minuto
   const ex = cev.filter((e) => e.k === "c_exit" && e.d);
   const exW = Object.create(null);
@@ -99,7 +107,9 @@ async function statsPage(store) {
 <table>${rw(["Tiempo jugado al irse", "Visitas"])}${exMin.map(rw).join("")}</table>`;
   const anon = exits + `<h2>Embudo anónimo · últimos 7 días</h2><p class="n">Contadores sin identificador (cada paso cuenta una vez por visita). Carga mediana hasta poder jugar: ${loadMed}</p>
 <table>${rw(["Paso", "Todos", "🖥️ ordenador", "📱 móvil", ...portals])}${steps.map(([k, n]) => rw([n, cnt(k), cdv(k, "pc"), cdv(k, "mov"), ...portals.map((p) => cnt(k, p))])).join("")}</table>
-<h2>Anónimo por día</h2><table>${rw(["Día", "Abren", "Disparan (entr.)", "Partida real", "1 partida", "3 min", "6 min"])}${cdays.map(rw).join("")}</table>`;
+<h2>Anónimo por día</h2><table>${rw(["Día", "Abren", "Disparan (entr.)", "Partida real", "1 partida", "3 min", "6 min"])}${cdays.map(rw).join("")}</table>
+<h2>Bienvenida por día (sin CrazyGames)</h2><p class="n">De los que ven la bienvenida, cuántos pulsan «¡VAMOS!». Quien repite el entrenamiento desde Ajustes también cuenta como que empieza.</p>
+<table>${rw(["Día", "Ven la bienvenida", "Empiezan", "«Ya sé jugar»", "% que empieza"])}${wdays.map(rw).join("")}</table>`;
   const row = (c) => "<tr>" + c.map((x) => `<td>${esc(x)}</td>`).join("") + "</tr>";
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMAGO · métricas</title>
 <style>body{margin:0;background:#0e1440;color:#eef2ff;font:15px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:20px 16px}
