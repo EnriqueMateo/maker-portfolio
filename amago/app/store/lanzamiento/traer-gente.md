@@ -7,13 +7,13 @@
 | **r/WebGames (Reddit)** | Un creador cuenta entre 500 y 5.000 partidas por juego publicando ahí y en itch ([fuente](https://abhisundu.com/posts/marketing-free-games/), 2023) | Enrique publica, 5 minutos |
 | **Portales que aceptan un enlace** (Armor Games, Silvergames, Gamenora) | El mismo creador pasó de 50.000 partidas en un par de juegos gracias a portales. Que acepten el juego no está garantizado | Correo listo abajo |
 | **Y8** | En revisión hasta el 30-12 | Esperar |
-| **CrazyGames, segunda entrada** | Ya trajo 487 jugadores. Admiten un envío nuevo «con mejoras importantes»; con retoques pequeños, avisan de que saldrá igual ([normas](https://docs.crazygames.com/faq/)) | Preparar los primeros minutos y volver a enviar |
+| **CrazyGames, segunda entrada** | Es el sitio que más gente ha traído. Admiten un envío nuevo «con mejoras importantes»; con retoques pequeños, avisan de que saldrá igual ([normas](https://docs.crazygames.com/faq/)) | Preparar los primeros minutos y volver a enviar |
 | **Kongregate** | Portal grande; acepta el juego desde nuestro servidor. Pide cuenta, solicitud de desarrollador y sus condiciones ([pasos](https://blog.kongregate.com/hc/en-us/articles/44395849259661)) | Enrique crea la cuenta |
 | **Anuncios** | Entre 0,10 y 1,50 € por clic según la fuente: 1.000 visitas costarían de 100 a 1.500 €, y no todas juegan | Solo si Enrique quiere gastar |
 
 ## Qué no basta
 
-- **YouTube Shorts:** los enlaces de la descripción y los comentarios no se pueden pulsar ([YouTube](https://support.google.com/youtube/answer/13748639)). 217 visualizaciones dieron 2 visitas. Solo se puede pulsar el enlace del perfil del canal.
+- **YouTube Shorts:** los enlaces de la descripción y los comentarios no se pueden pulsar ([YouTube](https://support.google.com/youtube/answer/13748639)). Solo se puede pulsar el enlace del perfil del canal.
 - **Directorios pequeños:** apenas traen visitas. No dedicarles más días.
 - **Descartados:** GameDistribution (pide empresa), Hacker News (limita las cuentas nuevas), Newgrounds (no admite juegos generados con IA).
 
