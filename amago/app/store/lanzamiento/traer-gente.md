@@ -19,6 +19,8 @@
 
 ## Correos para portales (desde el correo público)
 
+**Enviados el 21-12-2026** a Armor Games, Silvergames y Gamenora. Armor Games contestó con una respuesta automática: no acepta juegos con arte, texto o audio hechos con IA generativa, así que no saldrá ahí. Su aviso además pide tratar con personas, no con asistentes de IA. Silvergames y Gamenora no han contestado. Antes de escribir a otro portal, comprobar su política sobre juegos hechos con IA.
+
 Cada enlace lleva su etiqueta, así se ve en las métricas qué portal trae gente. En esos tres, el juego entra directo a jugar y no enseña enlaces a tiendas.
 
 ### Armor Games · mygame@armorgames.com
@@ -31,7 +33,7 @@ I'm a solo developer and I'd like to submit AMAGO, a free 1v1 duel where neither
 Play it here: https://maker-portfolio-production-7712.up.railway.app/?portal=armor
 
 - HTML5, desktop and mobile, English and Spanish
-- Short matches, 18 heroes, a campaign with bosses, online matches and private rooms
+- Short matches, 13 heroes, a campaign with bosses, online matches and private rooms
 - No ads and no outgoing links in this version
 - It is multiplayer with its own server, so I'd suggest hosting it in an iframe
 
